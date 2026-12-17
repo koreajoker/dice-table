@@ -142,15 +142,18 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .porframe{width:120px;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:#1a0c16;border:2px solid #c9a46a;display:grid;place-items:center;flex:none;text-align:center;font-size:13px;color:var(--mute);padding:4px}
 .porframe img{width:100%;height:100%;object-fit:cover}
 .pc .face{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none;border:2px solid var(--c)}
-.pc .head{display:flex;gap:10px;align-items:center}
+.pc .head{display:flex;gap:12px;align-items:flex-start}
+.pc .info{flex:1;min-width:0;display:grid;gap:3px}
 .pc .repor{margin-top:8px;min-height:34px;padding:4px 10px;font-size:13px}
 @media(max-width:560px){.stage{aspect-ratio:3/4;width:100%}.st-por{height:58%}.st-dlg{min-height:34%}}
 [hidden]{display:none!important}
 .playv{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(320px,1fr);gap:18px;padding-block:16px;align-items:start}
 .pleft,.pright{display:grid;gap:18px;align-content:start;min-width:0}
 .scene-info{display:grid;gap:12px}.scene-info h2{font-size:clamp(18px,1.8vw,24px)}
-.statcard .party{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));margin-top:12px}
-.statcard .pc .face{width:64px;height:64px;border-radius:12px;object-position:top}
+.statcard .party{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));margin-top:12px}
+.statcard .pc .face{width:60px;height:80px;border-radius:12px;object-position:top}
+.statcard .pc .repor{justify-self:start;margin-top:2px;min-height:28px;padding:2px 10px;font-size:12px}
+.statcard .pc{padding:10px 12px}.statcard .pc .bars{font-size:13px}
 .statcard .pc.me{box-shadow:0 0 0 2px var(--c)}
 .pright .log{max-height:220px}
 .ptools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -158,8 +161,14 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 body.playing .top{display:none}
 body.playing #v-play .wrap.playv{max-width:none;padding:12px clamp(10px,1.4vw,20px);grid-template-columns:minmax(0,2.5fr) minmax(300px,1fr);gap:14px}
 body.playing .pleft,body.playing .pright{gap:14px}
-body.playing .scene{padding:8px}
-body.playing .stage{width:min(100%,calc((100vh - 40px)*16/9))}
+@media(min-width:901px){
+  body.playing .pleft{height:calc(100dvh - 24px);display:flex;flex-direction:column;position:sticky;top:12px}
+  body.playing .scene{flex:1;min-height:0;container-type:size;display:grid;place-items:center;padding:8px}
+  body.playing .stage{width:min(100cqw,calc(100cqh*16/9));margin:0}
+  body.playing .statcard{flex:none;padding:12px 14px;max-height:38vh;overflow-y:auto}
+  body.playing .statcard h3{font-size:16px}
+  body.playing .statcard .party{margin-top:8px}
+}
 @media(min-width:901px){.pright{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;padding-right:2px;scrollbar-width:thin}}
 @media(max-width:900px){.play,.hero,.playv,body.playing #v-play .wrap.playv{grid-template-columns:minmax(0,1fr)}.log{max-height:420px}.stage{width:100%}}
 @media(max-width:560px){.grid2,.modes{grid-template-columns:minmax(0,1fr)}.stat{grid-template-columns:4.2em 44px 2.6em 44px minmax(0,1fr)}}
@@ -386,7 +395,7 @@ body.playing .stage{width:min(100%,calc((100vh - 40px)*16/9))}
     </div>
 
     <div class="pright">
-      <div class="ptools"><span class="chip">방 코드 <b id="pt-code"></b></span><span class="chip" id="pt-conn"></span><span style="flex:1"></span><button class="ghost" data-proxy="install" id="pt-install" hidden>앱 설치</button><button class="ghost" data-proxy="aibtn">AI 설정</button><button class="ghost" data-proxy="leave">나가기</button></div>
+      <div class="ptools"><span class="chip">방 코드 <b id="pt-code"></b></span><span class="chip" id="pt-conn"></span><span style="flex:1"></span><button class="ghost" data-proxy="leave">나가기</button></div>
       <div class="card scene-info">
         <div class="row" style="justify-content:space-between"><h2 id="s-title"></h2><div class="row"><button class="ghost" id="vn-replay">처음부터</button><button class="ghost" id="vn-skip">전체 보기</button></div></div>
         <div class="choices" id="s-choices"></div>
@@ -835,13 +844,14 @@ function partyHTML(list,withStatus){
     const did=p.action&&p.action.round===r.round;
     const st=down?'<span class="st dn">쓰러짐</span>':withStatus?(did?'<span class="st ok">행동 제출</span>':'<span class="st wait">생각 중</span>'):'<span class="st ok">준비 완료</span>';
     return `<div class="pc${p.id===ME?' me':''}${down?' down':''}" style="--c:${colorOf(p.id)}">
-      <div class="head">${okImg(c.portrait)?`<img class="face" src="${esc(c.portrait)}" alt="" loading="lazy">`:''}<div style="flex:1">
+      <div class="head">${okImg(c.portrait)?`<img class="face" src="${esc(c.portrait)}" alt="" loading="lazy">`:''}<div class="info">
       <div class="nm"><b>${esc(c.name)}</b>${st}</div>
-      <div class="mute small">${esc(c.cls)} · ${esc(p.nick)}${p.id===ME?' (나)':''} · ${STATS.map(([k,n])=>n+sg(c.stats[k])).join(' ')}</div></div></div>
+      <div class="mute small">${esc(c.cls)} · ${esc(p.nick)}${p.id===ME?' (나)':''} · ${STATS.map(([k,n])=>n+sg(c.stats[k])).join(' ')}</div>
       <div class="bars"><span>HP</span><div class="bar"><i style="width:${clamp(c.hp/c.maxHp*100,0,100)}%"></i></div><span>${c.hp}/${c.maxHp}</span></div>
       <div class="bars"><span>${esc(r.world.res)}</span><div class="bar r"><i style="width:${clamp(c.res/c.maxRes*100,0,100)}%"></i></div><span>${c.res}/${c.maxRes}</span></div>
       ${(c.items||[]).length?`<div class="small mute">소지품: ${c.items.map(esc).join(', ')}</div>`:''}
       ${p.id===ME&&withStatus?'<button class="ghost repor" data-repor>초상화 다시 그리기</button>':''}
+    </div></div>
     </div>`}).join('');
 }
 
@@ -1146,7 +1156,7 @@ function animDie(final){
 
 /* ---------- 채팅·주사위 ---------- */
 document.querySelector('.ptools').addEventListener('click',e=>{const b=e.target.closest('[data-proxy]');if(b)$(b.dataset.proxy).click()});
-new MutationObserver(()=>{$('pt-code').textContent=$('roomcode').textContent;$('pt-conn').textContent=$('conn').textContent;$('pt-install').hidden=$('install').hidden})
+new MutationObserver(()=>{$('pt-code').textContent=$('roomcode').textContent;$('pt-conn').textContent=$('conn').textContent})
   .observe(document.querySelector('.top'),{subtree:true,childList:true,characterData:true,attributes:true});
 $('party').addEventListener('click',e=>{const b=e.target.closest('[data-repor]');if(b)redrawPortrait(b)});
 $('chatf').addEventListener('submit',e=>{e.preventDefault();const v=$('chat').value.trim();if(!v)return;$('chat').value='';const me=meP();addLog({kind:'chat',who:ME,name:me?(me.char?me.char.name:me.nick):'?',text:v.slice(0,200)})});

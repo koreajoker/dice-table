@@ -143,6 +143,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .porframe img{width:100%;height:100%;object-fit:cover}
 .pc .face{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none;border:2px solid var(--c)}
 .pc .head{display:flex;gap:10px;align-items:center}
+.pc .repor{margin-top:8px;min-height:34px;padding:4px 10px;font-size:13px}
 @media(max-width:560px){.stage{aspect-ratio:3/4;width:100%}.st-por{height:58%}.st-dlg{min-height:34%}}
 [hidden]{display:none!important}
 .playv{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(320px,1fr);gap:18px;padding-block:16px;align-items:start}
@@ -151,9 +152,16 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .statcard .party{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));margin-top:12px}
 .statcard .pc .face{width:64px;height:64px;border-radius:12px;object-position:top}
 .statcard .pc.me{box-shadow:0 0 0 2px var(--c)}
-.pright .log{max-height:340px}
+.pright .log{max-height:220px}
+.ptools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ptools .ghost{min-height:38px;padding:6px 12px;font-size:14px}
+body.playing .top{display:none}
+body.playing #v-play .wrap.playv{max-width:none;padding:12px clamp(10px,1.4vw,20px);grid-template-columns:minmax(0,2.5fr) minmax(300px,1fr);gap:14px}
+body.playing .pleft,body.playing .pright{gap:14px}
+body.playing .scene{padding:8px}
+body.playing .stage{width:min(100%,calc((100vh - 40px)*16/9))}
 @media(min-width:901px){.pright{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;padding-right:2px;scrollbar-width:thin}}
-@media(max-width:900px){.play,.hero,.playv{grid-template-columns:minmax(0,1fr)}.log{max-height:420px}.stage{width:100%}}
+@media(max-width:900px){.play,.hero,.playv,body.playing #v-play .wrap.playv{grid-template-columns:minmax(0,1fr)}.log{max-height:420px}.stage{width:100%}}
 @media(max-width:560px){.grid2,.modes{grid-template-columns:minmax(0,1fr)}.stat{grid-template-columns:4.2em 44px 2.6em 44px minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -378,6 +386,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
     </div>
 
     <div class="pright">
+      <div class="ptools"><span class="chip">방 코드 <b id="pt-code"></b></span><span class="chip" id="pt-conn"></span><span style="flex:1"></span><button class="ghost" data-proxy="install" id="pt-install" hidden>앱 설치</button><button class="ghost" data-proxy="aibtn">AI 설정</button><button class="ghost" data-proxy="leave">나가기</button></div>
       <div class="card scene-info">
         <div class="row" style="justify-content:space-between"><h2 id="s-title"></h2><div class="row"><button class="ghost" id="vn-replay">처음부터</button><button class="ghost" id="vn-skip">전체 보기</button></div></div>
         <div class="choices" id="s-choices"></div>
@@ -416,7 +425,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
         <div class="row" style="margin-top:12px"><button class="ghost" id="gm-ai">AI 초안 받기</button><button class="pri" id="gm-pub" style="flex:1">장면 공개</button><button class="ghost" id="gm-end">모험 끝내기</button></div>
       </div>
       <div class="card">
-        <h3>이야기 기록</h3>
+        <h3>채팅 · 주사위</h3>
         <div class="log" id="log" style="margin-top:12px"></div>
         <form id="chatf" class="row" style="margin-top:12px"><input id="chat" maxlength="200" placeholder="파티에게 말하기" style="flex:1"><button class="sec">보내기</button></form>
         <div class="dice" id="dice" style="margin-top:12px"></div>
@@ -700,7 +709,7 @@ const S={code:null,room:null,players:[],log:[],subs:[],mode:'ai',world:'fantasy'
 let DB=null,SAMPLE=null,ME=null,ONLINE=false,CANWRITE=true,roomsUnsub=null;
 
 const toast=(m)=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,3200)};
-const show=v=>{for(const s of ['lobby','create','char','wait','play'])$('v-'+s).hidden=s!==v;const inRoom=v!=='lobby'&&v!=='create';$('roomchip').hidden=!inRoom;$('leave').hidden=!inRoom};
+const show=v=>{for(const s of ['lobby','create','char','wait','play'])$('v-'+s).hidden=s!==v;document.body.classList.toggle('playing',v==='play');const inRoom=v!=='lobby'&&v!=='create';$('roomchip').hidden=!inRoom;$('leave').hidden=!inRoom};
 const roomRef=()=>DB.doc('rooms/'+S.code);
 const playerRef=id=>DB.doc('rooms/'+S.code+'/players/'+safeSeg(id));
 const meP=()=>S.players.find(p=>p.id===ME);
@@ -832,6 +841,7 @@ function partyHTML(list,withStatus){
       <div class="bars"><span>HP</span><div class="bar"><i style="width:${clamp(c.hp/c.maxHp*100,0,100)}%"></i></div><span>${c.hp}/${c.maxHp}</span></div>
       <div class="bars"><span>${esc(r.world.res)}</span><div class="bar r"><i style="width:${clamp(c.res/c.maxRes*100,0,100)}%"></i></div><span>${c.res}/${c.maxRes}</span></div>
       ${(c.items||[]).length?`<div class="small mute">소지품: ${c.items.map(esc).join(', ')}</div>`:''}
+      ${p.id===ME&&withStatus?'<button class="ghost repor" data-repor>초상화 다시 그리기</button>':''}
     </div>`}).join('');
 }
 
@@ -890,7 +900,7 @@ const markReq=()=>{try{localStorage.setItem('trpg-img-last',String(Date.now()))}
 // img에 url을 불러옴. 이 기기가 방금 만든(fresh) 주소가 너무 빨리 오면 무료 서비스의 대기 그림으로 보고 47초 뒤 다시 시도
 function imgLoad(img,url,o){
   const key=url;img.dataset.want=key;let tries=0;
-  if(url.startsWith('data:')){img.onload=()=>o.ok&&o.ok();img.onerror=()=>o.fail&&o.fail();img.src=url;return}
+  if(url.startsWith('data:')){img.onload=()=>o.ok&&o.ok(url);img.onerror=()=>o.fail&&o.fail();img.src=url;return}
   const go=u=>{
     if(img.dataset.want!==key)return;
     const wait=lastReq()+GAP-Date.now();
@@ -898,7 +908,7 @@ function imgLoad(img,url,o){
     markReq();o.busy&&o.busy();const t0=performance.now();
     img.onload=()=>{if(img.dataset.want!==key)return;
       if(FRESH.has(key)&&performance.now()-t0<1500&&tries<3){tries++;o.wait&&o.wait(GAP);setTimeout(()=>go(url+'&r='+tries),300);return}
-      FRESH.delete(key);o.ok&&o.ok()};
+      FRESH.delete(key);o.ok&&o.ok(u)};
     img.onerror=()=>{if(img.dataset.want!==key)return;if(tries++<3){o.wait&&o.wait(GAP);setTimeout(()=>go(url+'&r='+tries),300)}else o.fail&&o.fail()};
     img.src=u;
   };
@@ -933,7 +943,15 @@ function stageLoad(url){
   imgLoad(img,url,{wait:ms=>{w.hidden=false;w.textContent=`그림 순서 기다리는 중… 약 ${Math.ceil(ms/1000)}초`},busy:()=>{w.hidden=false;w.textContent='그림 그리는 중…'},
     ok:()=>{img.hidden=false;requestAnimationFrame(()=>img.classList.add('on'));w.hidden=true},fail:()=>{w.textContent='그림을 받지 못했어요'}});
 }
-$('st-reload').addEventListener('click',e=>{e.stopPropagation();const u=$('st-img').dataset.src;if(okImg(u)&&!u.startsWith('data:')){stageLoad(u+'&r=m'+Date.now()%100000)}});
+$('st-reload').addEventListener('click',async e=>{e.stopPropagation();const r=S.room,cur=r&&r.scene,me=meP();if(!cur)return;
+  const lead=r.hostId===ME||(me&&me.role==='gm');const u=cur.image||'';
+  const pr=u.startsWith(IMG_HOST)?decodeURIComponent(u.slice(IMG_HOST.length).split('?')[0]):cur.drawing||'';
+  if(lead&&pr){const b=$('st-reload');b.disabled=true;b.textContent='다시 그리는 중…';
+    let nu;if(fastOn()){try{nu=await fastImg(pr,768,432)}catch(_){}}
+    if(!nu)nu=newImg(pr);
+    const now=S.room.scene;if(now&&now.id===cur.id)try{await roomRef().update({scene:{...now,image:nu,drawing:''}})}catch(_){}
+    b.disabled=false;b.textContent='그림 다시 불러오기';return}
+  if(okImg(u)&&!u.startsWith('data:'))stageLoad(u+'&r=m'+Date.now()%100000)});
 // 장면을 먼저 공개하고, 빠른 그림이 오면 같은 장면에 붙임
 async function attachImg(sid,pr){
   let url;try{url=await pr}catch(e){console.warn('빠른 그림 실패',e);url=null}
@@ -1127,19 +1145,23 @@ function animDie(final){
 }
 
 /* ---------- 채팅·주사위 ---------- */
+document.querySelector('.ptools').addEventListener('click',e=>{const b=e.target.closest('[data-proxy]');if(b)$(b.dataset.proxy).click()});
+new MutationObserver(()=>{$('pt-code').textContent=$('roomcode').textContent;$('pt-conn').textContent=$('conn').textContent;$('pt-install').hidden=$('install').hidden})
+  .observe(document.querySelector('.top'),{subtree:true,childList:true,characterData:true,attributes:true});
+$('party').addEventListener('click',e=>{const b=e.target.closest('[data-repor]');if(b)redrawPortrait(b)});
 $('chatf').addEventListener('submit',e=>{e.preventDefault();const v=$('chat').value.trim();if(!v)return;$('chat').value='';const me=meP();addLog({kind:'chat',who:ME,name:me?(me.char?me.char.name:me.nick):'?',text:v.slice(0,200)})});
 $('dice').addEventListener('click',async e=>{const b=e.target.closest('[data-d]');if(!b)return;const n=+b.dataset.d,v=roll(n),me=meP();if(n===20)await diceShow(v,'d20');addLog({kind:'roll',who:ME,name:me?(me.char?me.char.name:me.nick):'?',text:`d${n} → ${v}`})});
 
 function renderLog(){
   const el=$('log');const near=el.scrollHeight-el.scrollTop-el.clientHeight<80;
-  el.innerHTML=S.log.map(l=>{
+  el.innerHTML=S.log.filter(l=>l.kind==='chat'||l.kind==='roll').slice(-30).map(l=>{
     if(l.kind==='narr')return `<div class="ent narr2"><b>${esc(l.title||'')}</b>${esc(l.text)}</div>`;
     if(l.kind==='act'){const oc=l.outcome||'';const cl=oc==='대성공'?'c':oc==='성공'?'s':oc?'f':'';
       return `<div class="ent"><strong style="color:${colorOf(l.who)}">${esc(l.name)}</strong> ${esc(l.text)}<div class="small mute">${esc(statName(l.stat))} 판정 d20 ${esc(l.d20)} → 합계 ${esc(l.total)}${l.dc?' vs DC '+esc(l.dc):''} ${oc?`<span class="oc ${cl}">${esc(oc)}</span>`:''}${l.note?' · '+esc(l.note):''}</div></div>`}
     if(l.kind==='chat')return `<div class="ent chat"><strong style="color:${colorOf(l.who)}">${esc(l.name)}</strong> ${esc(l.text)}</div>`;
     if(l.kind==='roll')return `<div class="ent roll">🎲 ${esc(l.name)} · ${esc(l.text)}</div>`;
     return `<div class="ent sys">${esc(l.text)}</div>`;
-  }).join('')||'<p class="mute small">아직 기록이 없어요.</p>';
+  }).join('')||'<p class="mute small">파티에게 말을 걸거나 주사위를 굴려 보세요.</p>';
   if(near)el.scrollTop=el.scrollHeight;
 }
 
@@ -1169,10 +1191,18 @@ $('stats').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(
 $('c-class').addEventListener('change',renderDraft);
 $('c-rand').onclick=()=>{S.draft={str:0,dex:0,int:0,cha:0};let n=POINTS;while(n>0){const k=STATS[roll(4)-1][0];if(S.draft[k]<3){S.draft[k]++;n--}}renderDraft()};
 function draftLook(){return{cls:(S.room.world.classes[+$('c-class').value]||['모험가'])[0],sex:$('c-sex').value,hair:$('c-hair').value,look:$('c-look').value.trim().slice(0,120)}}
+async function fixPortrait(from,to){const me=meP();if(!me||!me.char||me.char.portrait!==from)return;try{await playerRef(ME).update({char:{...me.char,portrait:to}})}catch(e){}}
+// 내 초상화를 새로 그려 모두에게 바꿔 보여 줌
+async function redrawPortrait(btn){
+  const me=meP();if(!me||!me.char)return;const pr=porPrompt(me.char,S.room.world);btn.disabled=true;btn.textContent='그리는 중…';
+  const done=async u=>{try{await playerRef(ME).update({char:{...meP().char,portrait:u}})}catch(e){handleErr(e)}};
+  if(fastOn()){try{await done(await fastImg(pr,384,512));return}catch(e){toast('빠른 그림이 실패해 무료 대기 방식으로 그려요')}}
+  const u=newImg(pr,576,768);imgLoad(new Image(),u,{wait:ms=>{btn.textContent=`그림 순서 대기 ${Math.ceil(ms/1000)}초`},ok:x=>done(x),fail:()=>{btn.disabled=false;btn.textContent='초상화 다시 그리기';toast('그림을 받지 못했어요')}});
+}
 function showPor(u){
   const im=$('c-por'),m=$('c-por-msg');S.porURL=u;m.hidden=false;im.hidden=true;
   imgLoad(im,u,{wait:ms=>{m.textContent=`무료 그림 순서 기다리는 중… 약 ${Math.ceil(ms/1000)}초`},busy:()=>{m.textContent='그리는 중… (10~40초)'},
-    ok:()=>{im.hidden=false;m.hidden=true},fail:()=>{m.textContent='그림을 받지 못했어요. 잠시 뒤 다시 눌러 주세요.'}});
+    ok:x=>{S.porURL=x;im.hidden=false;m.hidden=true},fail:()=>{m.textContent='그림을 받지 못했어요. 잠시 뒤 다시 눌러 주세요.'}});
 }
 $('c-draw').onclick=async()=>{
   const pr=porPrompt(draftLook(),S.room.world);
@@ -1190,7 +1220,7 @@ $('c-done').onclick=async()=>{
   const char={name:name.slice(0,20),cls:cls[0],bio:$('c-bio').value.trim().slice(0,160),base:{...S.draft},stats:st,hp,maxHp:hp,res,maxRes:res,items:[],sex:lk.sex,hair:lk.hair,look:lk.look,
     portrait:S.porURL||imgURL(porPrompt(lk,r.world),roll(999999),576,768)};
   $('c-done').disabled=true;
-  if(!S.porURL){FRESH.add(char.portrait);imgLoad(new Image(),char.portrait,{})}
+  if(!S.porURL){const first=char.portrait;FRESH.add(first);imgLoad(new Image(),first,{ok:u=>{if(u!==first)fixPortrait(first,u)}})}
   try{await playerRef(ME).update({char,action:null});$('act-stat').innerHTML='';
     await addLog({kind:'sys',text:`${char.name} (${char.cls}) 이(가) 파티에 합류했어요.`});
     if(r.phase==='lobby'){renderWait();show('wait')}else{renderPlay();show('play')}

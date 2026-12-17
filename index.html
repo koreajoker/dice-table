@@ -224,7 +224,7 @@ body.playing .pleft,body.playing .pright{gap:14px}
       <div class="card">
         <label for="nick" style="margin-top:0">닉네임</label>
         <input id="nick" maxlength="16" placeholder="예: 밤까마귀" autocomplete="nickname">
-        <label for="code">방 코드로 참가</label>
+        <label for="code">방 코드로 참가 <span class="small mute">· 참가자는 AI 키가 필요 없어요</span></label>
         <div class="row"><input id="code" maxlength="6" placeholder="ABCD" style="flex:1;text-transform:uppercase;min-width:120px"><button class="sec" id="join">참가</button></div>
         <div class="row" style="margin-top:16px"><button class="pri" id="tocreate" style="flex:1">새 방 만들기</button></div>
         <p class="small mute" id="p2pnote" hidden style="margin-top:12px">서버 없이 기기끼리 직접 연결돼요. 방을 만든 사람(방장)의 앱이 열려 있는 동안 게임이 이어지고, 방장이 다시 열면 그대로 이어서 할 수 있어요.</p>
@@ -859,7 +859,7 @@ function renderWait(){
   const r=S.room,me=meP();
   $('waitbanner').innerHTML=art(r.world);
   $('waitgenre').textContent=r.world.genre;$('waitworld').textContent=r.world.name;$('waitdesc').textContent=r.world.desc;
-  $('waitmode').textContent=r.mode==='gm'?'진행: 사람 GM':'진행: AI GM'+(aiOn()||r.hostId!==ME?'':' (AI 키가 없어 간이 자동 진행 · 상단 「AI 설정」에서 켤 수 있어요)');
+  $('waitmode').textContent=r.mode==='gm'?'진행: 사람 GM':'진행: AI GM'+(r.hostId!==ME?' · AI는 방장 기기의 키로 동작해요. 참가자는 키를 넣지 않아도 돼요.':aiOn()?' · 내 키로 모든 플레이어의 이야기를 써요. 참가자는 키가 필요 없어요.':' (AI 키가 없어 간이 자동 진행 · 상단 「AI 설정」에서 켤 수 있어요)');
   $('waitcode').textContent=r.code;
   const gm=S.players.filter(p=>p.role==='gm');
   $('waitparty').innerHTML=partyHTML([...gm,...pcs()],false);
@@ -927,7 +927,7 @@ function imgLoad(img,url,o){
 const newImg=(prompt,w,h)=>{const u=imgURL(prompt,roll(999999),w,h);FRESH.add(u);return u};
 
 /* ---------- 비주얼노벨 무대 ---------- */
-const VN={id:null,beats:[],i:0,h:null,full:'',rolled:new Set(),dicing:false};
+const VN={id:null,beats:[],i:0,h:null,t:null,full:'',rolled:new Set(),dicing:false};
 function splitText(t){
   const out=[];
   for(const para of String(t||'').split(/\n+/)){
@@ -971,7 +971,9 @@ async function attachImg(sid,pr){
 function vnLoad(sc){
   const id=sc.id||('r'+S.room.round+'-'+(sc.title||'')+'-'+String(sc.text||'').length);
   if(id===VN.id)return;
-  VN.id=id;VN.beats=sceneBeats(sc);VN.i=0;setStageImage(sc);vnShow();
+  VN.id=id;VN.beats=sceneBeats(sc);VN.i=0;
+  const v=S.room.vn;if(v&&v.sid===id)VN.i=clamp(v.i,0,VN.beats.length-1);
+  setStageImage(sc);vnShow();
 }
 function typeText(t){
   const el=$('st-say');VN.full=t;
@@ -984,7 +986,7 @@ function vnShow(){
   const b=VN.beats[VN.i]||{k:'say',who:'',text:''};
   $('st-title').hidden=b.k!=='title';$('st-item').hidden=b.k!=='item';
   $('st-dlg').hidden=b.k==='title'||b.k==='item';
-  $('st-more').hidden=VN.i>=VN.beats.length-1;
+  $('st-more').hidden=VN.i>=VN.beats.length-1||!vnLead();
   if(b.k==='title'){$('st-title-s').textContent=S.room.world.name+' · 라운드 '+Math.max(1,S.room.round);$('st-title-t').textContent=b.text}
   if(b.k==='item'){$('st-item-n').textContent=b.text;$('st-item-w').textContent=(b.who||'파티')+'이(가) 손에 넣었다'}
   const pc=b.who&&ready().find(p=>p.char.name===b.who),pe=$('st-por');
@@ -998,24 +1000,50 @@ function vnShow(){
   }
   if(b.k==='say'||b.k==='roll'){$('st-who').hidden=!b.who;$('st-who').textContent=b.who||'';$('st-say').className='st-say'+(b.k==='roll'?' roll':'');typeText(b.text||'')}
 }
+// 대사 한 줄이 화면에 머무는 시간 (모든 기기가 같은 규칙)
+function beatMs(b){
+  const n=String(b&&b.text||'').length;
+  if(!b||b.k==='title')return 3200;
+  if(b.k==='item')return 3200;
+  if(b.k==='roll')return 2600+1400+n*45;
+  return Math.min(11000,1700+n*75);
+}
+const vnLead=()=>!!(S.room&&S.room.hostId===ME);
+async function vnGo(i){
+  const r=S.room;if(!r||!vnLead())return;i=clamp(i,0,VN.beats.length-1);
+  clearTimeout(VN.t);VN.i=i;vnShow();
+  try{await roomRef().update({vn:{sid:VN.id,i,at:Date.now()}})}catch(e){}
+}
+// 방 문서의 vn 상태에 맞춰 화면을 맞추고, 방장 기기는 다음 줄 타이머를 건다
+function vnSync(){
+  const r=S.room;if(!r||!VN.id)return;const v=r.vn;
+  if(vnLead()){
+    if(!v||v.sid!==VN.id){vnGo(0);return}
+    if(v.i!==VN.i){VN.i=clamp(v.i,0,VN.beats.length-1);vnShow()}
+    clearTimeout(VN.t);
+    if(v.i<VN.beats.length-1){const wait=Math.max(0,v.at+beatMs(VN.beats[v.i])-Date.now());VN.t=setTimeout(()=>{const n=S.room&&S.room.vn;if(n&&n.sid===VN.id&&n.i===v.i)vnGo(v.i+1)},wait)}
+  }else if(v&&v.sid===VN.id&&v.i!==VN.i){VN.i=clamp(v.i,0,VN.beats.length-1);vnShow()}
+}
 function vnNext(){
-  if(VN.dicing)return;
   if(VN.h){clearInterval(VN.h);VN.h=null;$('st-say').textContent=VN.full;return}
-  if(VN.i<VN.beats.length-1){VN.i++;vnShow()}
+  if(VN.dicing||!vnLead())return;
+  if(VN.i<VN.beats.length-1)vnGo(VN.i+1);
 }
 $('stage').addEventListener('click',vnNext);
 $('stage').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();vnNext()}});
-$('vn-replay').onclick=()=>{VN.i=0;vnShow()};
-$('vn-skip').onclick=()=>{VN.i=Math.max(0,VN.beats.length-1);vnShow()};
+$('vn-replay').onclick=()=>vnGo(0);
+$('vn-skip').onclick=()=>vnGo(VN.beats.length-1);
 const rollBeat=(name,a,dc,oc)=>({k:'roll',who:name,d20:a.d20,text:`${statName(a.stat)} 판정 — d20 ${a.d20} ${sg(a.mod)} = ${a.total}${dc?' (난이도 '+dc+')':''}  →  ${oc}`});
 
 function renderPlay(){
   const r=S.room,me=meP();
   const sc=r.scene||{title:'모험의 시작',text:'',choices:[]};
   $('s-title').textContent=r.phase==='ended'?'모험 종료 — '+sc.title:sc.title;
-  $('vn-skip').textContent='건너뛰기';
+  $('vn-skip').textContent='끝으로';
   $('s-round').textContent=r.round?'라운드 '+r.round:'준비 중';
-  vnLoad(sc);setStageImage(sc);
+  vnLoad(sc);setStageImage(sc);vnSync();
+  const lead=vnLead();$('vn-replay').hidden=!lead;$('vn-skip').hidden=!lead;
+  $('stage').setAttribute('aria-label',lead?'다음 대사 보기 (모두의 화면이 함께 넘어가요)':'장면 보기 · 방장 화면에 맞춰 자동으로 넘어가요');
   const iCan=me.role==='pc'&&me.char&&me.char.hp>0&&r.phase==='play'&&!r.busy&&r.round>0&&!(me.action&&me.action.round===r.round);
   $('s-choices').innerHTML=(sc.choices||[]).map((c,i)=>`<button data-i="${i}" ${iCan?'':'disabled'}>${esc(c)}</button>`).join('');
   const al=alive(),done=al.filter(p=>p.action&&p.action.round===r.round);
@@ -1122,9 +1150,12 @@ function makeD20(host,size){
     const tilt=qAxis([1,0,0],-0.18),end=qMul(tilt,fin);
     if(matchMedia('(prefers-reduced-motion: reduce)').matches){apply(end);return Promise.resolve()}
     const start=cur,ax=[Math.random()-.5,Math.random()-.5,Math.random()-.5],spins=3+Math.random()*2,t0=performance.now();
-    return new Promise(res=>{const step=now=>{const t=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-t,3);
+    if(document.hidden){cur=end;apply(end);return Promise.resolve()}
+    return new Promise(res=>{let over=false;const fin=()=>{if(over)return;over=true;cur=end;apply(end);res()};
+      setTimeout(fin,ms+400); // 창이 뒤에 있어 애니메이션이 멈춰도 끝나도록
+      const step=now=>{if(over)return;const t=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-t,3);
       cur=qMul(qAxis(ax,(1-e)*spins*Math.PI*2),qSlerp(start,end,e));apply(cur);onTick&&onTick(t);
-      if(t<1)requestAnimationFrame(step);else res()};requestAnimationFrame(step)});
+      if(t<1)requestAnimationFrame(step);else fin()};requestAnimationFrame(step)});
   }};
 }
 // 화면 가운데 큰 주사위

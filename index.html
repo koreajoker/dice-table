@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>다이스 테이블 TRPG</title>
-<meta name="claude:search" content="2~5명이 각자 기기로 같은 방에 모여 함께 즐기는 온라인 텍스트 TRPG입니다. 방을 만들 때 판타지, 호러, SF, 무협 또는 직접 쓴 세계관을 고르고, AI 게임 마스터나 사람 게임 마스터 중 하나로 진행합니다. 캐릭터를 만들고 행동을 적은 뒤 d20 주사위를 굴려 판정하며, 이야기와 파티 상태가 모두의 화면에 실시간으로 나타납니다. 어두운 자줏빛 게임 테이블 분위기에 장면마다 일러스트가 붙은 롤플레잉 게임입니다.">
+<meta name="claude:search" content="2~5명이 각자 기기로 같은 방에 모여 함께 즐기는 온라인 텍스트 TRPG입니다. 방을 만들 때 판타지, 호러, SF, 무협 또는 직접 쓴 세계관을 고르고, AI 게임 마스터나 사람 게임 마스터 중 하나로 진행합니다. 캐릭터를 만들고 행동을 적은 뒤 d20 주사위를 굴려 판정하며, 이야기와 파티 상태가 모두의 화면에 실시간으로 나타납니다. 장면마다 배경 그림과 캐릭터 초상화가 그려지고, 대사창에 이야기가 한 줄씩 흐르는 비주얼노벨 스타일 롤플레잉 게임입니다.">
 <meta name="theme-color" content="#1a0b16">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -102,6 +102,37 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .modal{position:fixed;inset:0;background:#0d050bcc;display:grid;place-items:center;padding:16px;z-index:8}
 .modal .card{width:min(560px,100%);max-height:90vh;overflow-y:auto}
 .top{padding-top:max(12px,env(safe-area-inset-top,0px))}
+.stage{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#120810;cursor:pointer;user-select:none;-webkit-user-select:none}
+.st-bg,.st-bg svg,.st-img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.st-img{object-fit:cover;opacity:0;transition:opacity .8s}
+.st-img.on{opacity:1}
+.st-por{position:absolute;right:3%;bottom:0;height:82%;aspect-ratio:3/4;object-fit:cover;border-radius:14px 14px 0 0;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent);box-shadow:0 0 0 3px #c9a46a66}
+.st-dlg{position:absolute;left:3%;right:3%;bottom:4%;min-height:28%;background:linear-gradient(#1a0c16f2,#120810f2);border:2px solid #c9a46a;outline:1px solid #c9a46a55;outline-offset:4px;border-radius:6px;padding:14px 18px 18px;font-family:"Gowun Batang",serif;font-size:clamp(15px,2.1vw,19px);line-height:1.6;color:#f6ebf1}
+.st-dlg::before,.st-dlg::after{content:"";position:absolute;width:14px;height:14px;border:2px solid #ffcf5c;top:-6px;left:-6px;transform:rotate(45deg);background:#1a0c16}
+.st-dlg::after{left:auto;right:-6px}
+.st-who{position:absolute;top:-16px;left:18px;background:#4c2943;border:2px solid #c9a46a;border-radius:6px;padding:0 12px;font-family:"Black Han Sans",sans-serif;font-size:16px;color:#ffcf5c;line-height:1.7}
+.st-say{white-space:pre-wrap;padding-top:4px}
+.st-say .roll{font-family:"Noto Sans KR",sans-serif}
+.st-more{position:absolute;right:14px;bottom:6px;color:#ffcf5c;font-size:13px;animation:bob 1s infinite}
+@keyframes bob{50%{transform:translateY(3px)}}
+.st-title{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:radial-gradient(#120810cc,#120810ee);padding:16px}
+.st-title span{font-family:"Black Han Sans",sans-serif;font-size:clamp(28px,6vw,56px);line-height:1.1;color:#fff}
+.st-title small{color:#ffcf5c;font-size:clamp(13px,2vw,17px);margin-bottom:8px}
+.st-item{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(70%,340px);display:grid;justify-items:center;gap:6px;text-align:center;background:radial-gradient(#5a2a1ef2,#2a0f14f2);border:2px solid #ffcf5c;border-radius:14px;padding:16px}
+.st-item svg{width:64px;height:64px}
+.st-item small{color:#ffcf5c}
+.st-item b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(22px,3.6vw,30px)}
+.st-item span{font-size:14px;color:var(--mute)}
+.st-hud{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:8px;justify-content:space-between;pointer-events:none}
+.st-hud .chip{background:#1a0c16cc}
+.st-re{pointer-events:auto;min-height:32px;padding:2px 10px;font-size:13px;font-weight:500;background:#1a0c16cc;border-radius:99px;margin-left:auto}
+.st-wait{font-size:13px;background:#1a0c16cc;border-radius:99px;padding:2px 10px;color:var(--mute)}
+.porbox{display:flex;gap:14px;align-items:center;margin-top:14px}
+.porframe{width:120px;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:#1a0c16;border:2px solid #c9a46a;display:grid;place-items:center;flex:none;text-align:center;font-size:13px;color:var(--mute);padding:4px}
+.porframe img{width:100%;height:100%;object-fit:cover}
+.pc .face{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none;border:2px solid var(--c)}
+.pc .head{display:flex;gap:10px;align-items:center}
+@media(max-width:560px){.stage{aspect-ratio:4/3}.st-por{height:62%}}
 [hidden]{display:none!important}
 @media(max-width:900px){.play,.hero{grid-template-columns:minmax(0,1fr)}.log{max-height:420px}}
 @media(max-width:560px){.grid2,.modes{grid-template-columns:minmax(0,1fr)}.stat{grid-template-columns:4.2em 44px 2.6em 44px minmax(0,1fr)}}
@@ -247,6 +278,16 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
         <select id="c-class"></select>
         <label for="c-bio">한 줄 배경 (선택)</label>
         <textarea id="c-bio" maxlength="160" placeholder="잃어버린 동생을 찾아 떠난 떠돌이"></textarea>
+        <div class="grid2">
+          <div><label for="c-sex">성별</label><select id="c-sex"><option value="young man">남성</option><option value="young woman">여성</option><option value="androgynous person">중성</option></select></div>
+          <div><label for="c-hair">머리색</label><select id="c-hair"><option value="black">검은색</option><option value="brown">갈색</option><option value="blonde">금발</option><option value="silver">은발</option><option value="red">붉은색</option><option value="blue">파란색</option><option value="pink">분홍색</option><option value="white">흰색</option></select></div>
+        </div>
+        <label for="c-look">외모 키워드 (선택 · 영어가 더 정확해요)</label>
+        <input id="c-look" maxlength="120" placeholder="예: scar on cheek, green eyes, long coat">
+        <div class="porbox">
+          <div class="porframe"><img id="c-por" alt="캐릭터 초상화" hidden><span id="c-por-msg">초상화를 그려 보세요</span></div>
+          <div style="flex:1"><button class="sec" id="c-draw" style="width:100%">초상화 그리기</button><p class="small mute" id="c-draw-note">무료 그림 서비스라 한 번 그린 뒤 45초가 지나야 다시 그릴 수 있어요.</p></div>
+        </div>
       </div>
       <div class="card">
         <div class="row" style="justify-content:space-between"><h3>능력치</h3><span class="chip">남은 점수 <b id="pts">0</b></span></div>
@@ -286,9 +327,16 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
   <div class="wrap play">
     <div class="col">
       <div class="card scene">
-        <div class="banner" id="playbanner"></div>
-        <div class="row" style="justify-content:space-between"><h2 id="s-title"></h2><span class="chip" id="s-round"></span></div>
-        <div class="narr" id="s-text"></div>
+        <div class="stage" id="stage" tabindex="0" role="button" aria-label="다음 대사 보기">
+          <div class="st-bg" id="st-bg"></div>
+          <img class="st-img" id="st-img" alt="" hidden>
+          <img class="st-por" id="st-por" alt="" hidden>
+          <div class="st-title" id="st-title" hidden><small id="st-title-s"></small><span id="st-title-t"></span></div>
+          <div class="st-item" id="st-item" hidden><small>아이템 획득</small><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 58 18v28L32 60 6 46V18z" fill="#ffcf5c"/><path d="M32 4 58 18 32 32 6 18z" fill="#fff1c2"/><path d="M32 32 58 18v28L32 60z" fill="#d9a63a"/></svg><b id="st-item-n"></b><span id="st-item-w"></span></div>
+          <div class="st-dlg" id="st-dlg"><div class="st-who" id="st-who" hidden></div><div class="st-say" id="st-say"></div><span class="st-more" id="st-more">▼</span></div>
+          <div class="st-hud"><span class="chip" id="s-round"></span><span class="st-wait" id="st-wait" hidden>그림 그리는 중…</span><button class="st-re" id="st-reload" title="그림이 이상하면 다시 불러와요">그림 다시 불러오기</button></div>
+        </div>
+        <div class="row" style="justify-content:space-between"><h2 id="s-title"></h2><div class="row"><button class="ghost" id="vn-replay">처음부터</button><button class="ghost" id="vn-skip">전체 보기</button></div></div>
         <div class="choices" id="s-choices"></div>
         <div class="note" id="s-status"></div>
         <div class="row" id="hostctl"></div>
@@ -318,6 +366,9 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
         <input id="gm-title" maxlength="40" placeholder="무너진 성문">
         <label for="gm-text">서술</label>
         <textarea id="gm-text" maxlength="2000" style="min-height:150px" placeholder="플레이어들의 행동 결과와 새로운 상황을 묘사하세요"></textarea>
+        <p class="small mute" style="margin:4px 0 0">“이름: 대사”로 쓴 줄은 그 인물의 대사로, 나머지는 내레이션으로 나와요.</p>
+        <label for="gm-img">배경 그림 설명 (비우면 이전 배경 유지 · 영어로 쓰면 더 정확해요)</label>
+        <input id="gm-img" maxlength="300" placeholder="예: abandoned harbor at night, thick fog, old lighthouse">
         <label for="gm-choices">행동 제안 (한 줄에 하나, 선택)</label>
         <textarea id="gm-choices" maxlength="200" style="min-height:70px"></textarea>
         <div class="row" style="margin-top:12px"><button class="ghost" id="gm-ai">AI 초안 받기</button><button class="pri" id="gm-pub" style="flex:1">장면 공개</button><button class="ghost" id="gm-end">모험 끝내기</button></div>
@@ -648,8 +699,9 @@ function partyHTML(list,withStatus){
     const did=p.action&&p.action.round===r.round;
     const st=down?'<span class="st dn">쓰러짐</span>':withStatus?(did?'<span class="st ok">행동 제출</span>':'<span class="st wait">생각 중</span>'):'<span class="st ok">준비 완료</span>';
     return `<div class="pc${p.id===ME?' me':''}${down?' down':''}" style="--c:${colorOf(p.id)}">
+      <div class="head">${okImg(c.portrait)?`<img class="face" src="${esc(c.portrait)}" alt="" loading="lazy">`:''}<div style="flex:1">
       <div class="nm"><b>${esc(c.name)}</b>${st}</div>
-      <div class="mute small">${esc(c.cls)} · ${esc(p.nick)}${p.id===ME?' (나)':''} · ${STATS.map(([k,n])=>n+sg(c.stats[k])).join(' ')}</div>
+      <div class="mute small">${esc(c.cls)} · ${esc(p.nick)}${p.id===ME?' (나)':''} · ${STATS.map(([k,n])=>n+sg(c.stats[k])).join(' ')}</div></div></div>
       <div class="bars"><span>HP</span><div class="bar"><i style="width:${clamp(c.hp/c.maxHp*100,0,100)}%"></i></div><span>${c.hp}/${c.maxHp}</span></div>
       <div class="bars"><span>${esc(r.world.res)}</span><div class="bar r"><i style="width:${clamp(c.res/c.maxRes*100,0,100)}%"></i></div><span>${c.res}/${c.maxRes}</span></div>
       ${(c.items||[]).length?`<div class="small mute">소지품: ${c.items.map(esc).join(', ')}</div>`:''}
@@ -679,13 +731,104 @@ $('start').onclick=async()=>{
   }catch(e){handleErr(e)}
 };
 
+/* ---------- 무료 그림 (Pollinations, 키 없이 IP당 45초에 1장) ---------- */
+const IMG_HOST='https://image.pollinations.ai/prompt/';
+const STYLE={fantasy:'dark fantasy medieval world',horror:'gothic horror, foggy seaside town, eerie muted colors',sf:'sci-fi abandoned space station, cinematic lighting',wuxia:'wuxia ancient china, soft ink wash colors',custom:'fantasy adventure'};
+const CLASS_EN={전사:'warrior in plate armor with a sword',마법사:'mage in robes holding a staff',도적:'hooded rogue with daggers',성직자:'cleric with a holy symbol',레인저:'ranger with bow and cloak',탐정:'1920s detective in a trench coat',의사:'doctor in a vintage coat',기자:'journalist with a camera',신부:'catholic priest',선원:'rugged sailor',파일럿:'spaceship pilot in a flight suit',엔지니어:'space engineer with tools',의무관:'medical officer in sci-fi uniform',보안요원:'armored security officer',협상가:'elegant diplomat',검객:'wuxia swordsman',도사:'taoist priest',권사:'martial artist',의원:'herbal physician',낭인:'wandering ronin'};
+const SCENE_EN={fantasy:['ruined castle gate, stairs descending into a blue glowing dungeon','narrow dungeon corridor with traps, torchlight','giant stone guardian statue with glowing runes blocking a door','treasure chamber with an ashen crown on an altar, golden dust'],horror:['foggy harbor pier at night, a lone boat, old lighthouse','abandoned lighthouse interior, scattered wet journal pages','dark cellar of an old house, seawater stains on stone walls','stormy night sea with pale ghostly figures rising from waves'],sf:['dim space station docking corridor with red emergency lights','stuck elevator shaft in a space station, sparks','quarantine lab with glass windows, eerie silhouettes','glowing red reactor core room in a space station'],wuxia:['rainy old chinese inn at night, lanterns','bamboo forest in mist','ruined mountain temple with a buddha statue','cliff top above the clouds at sunset'],custom:['mysterious crossroads at dusk','road blocked by a strange silhouette','ancient hidden ruins','final gate glowing with light']};
+const imgURL=(prompt,seed,w,h)=>IMG_HOST+encodeURIComponent(String(prompt).slice(0,500))+`?width=${w||1024}&height=${h||576}&seed=${seed}&safe=true`;
+const okImg=u=>typeof u==='string'&&u.startsWith(IMG_HOST);
+const bgPrompt=(d,w)=>`${d}, ${STYLE[w.id]||STYLE.custom}, 2D visual novel background art, detailed painterly anime illustration, no people, no text`;
+const porPrompt=(c,w)=>`anime visual novel character portrait, upper body, facing viewer, ${c.sex||'young man'} with ${c.hair||'black'} hair, ${CLASS_EN[c.cls]||c.cls}, ${c.look||''}, ${STYLE[w.id]||STYLE.custom}, dark simple background, no text`;
+
+const GAP=47000,FRESH=new Set();
+const lastReq=()=>{try{return +localStorage.getItem('trpg-img-last')||0}catch(e){return 0}};
+const markReq=()=>{try{localStorage.setItem('trpg-img-last',String(Date.now()))}catch(e){}};
+// img에 url을 불러옴. 이 기기가 방금 만든(fresh) 주소가 너무 빨리 오면 무료 서비스의 대기 그림으로 보고 47초 뒤 다시 시도
+function imgLoad(img,url,o){
+  const key=url;img.dataset.want=key;let tries=0;
+  const go=u=>{
+    if(img.dataset.want!==key)return;
+    const wait=lastReq()+GAP-Date.now();
+    if(wait>0){o.wait&&o.wait(wait);setTimeout(()=>go(u),wait+300);return}
+    markReq();o.busy&&o.busy();const t0=performance.now();
+    img.onload=()=>{if(img.dataset.want!==key)return;
+      if(FRESH.has(key)&&performance.now()-t0<1500&&tries<3){tries++;o.wait&&o.wait(GAP);setTimeout(()=>go(url+'&r='+tries),300);return}
+      FRESH.delete(key);o.ok&&o.ok()};
+    img.onerror=()=>{if(img.dataset.want!==key)return;if(tries++<3){o.wait&&o.wait(GAP);setTimeout(()=>go(url+'&r='+tries),300)}else o.fail&&o.fail()};
+    img.src=u;
+  };
+  go(url);
+}
+const newImg=(prompt,w,h)=>{const u=imgURL(prompt,roll(999999),w,h);FRESH.add(u);return u};
+
+/* ---------- 비주얼노벨 무대 ---------- */
+const VN={id:null,beats:[],i:0,h:null,full:''};
+function splitText(t){
+  const out=[];
+  for(const para of String(t||'').split(/\n+/)){
+    const ss=para.match(/[^.!?。…]+[.!?。…]*["”’']?\s*/g)||[];let cur='';
+    for(const x of ss){if((cur+x).length>90&&cur.trim()){out.push(cur.trim());cur=''}cur+=x}
+    if(cur.trim())out.push(cur.trim());
+  }
+  return out;
+}
+function sceneBeats(sc){
+  if(Array.isArray(sc.beats)&&sc.beats.length)return sc.beats;
+  return [{k:'title',text:sc.title||''},...splitText(sc.text).map(t=>({k:'say',who:'',text:t}))];
+}
+function setStageImage(sc){
+  const w=S.room.world,img=$('st-img');
+  if($('st-bg').dataset.w!==w.name){$('st-bg').innerHTML=art(w);$('st-bg').dataset.w=w.name;img.hidden=true;img.classList.remove('on');img.dataset.src=''}
+  if(!okImg(sc.image)||img.dataset.src===sc.image)return;
+  img.dataset.src=sc.image;stageLoad(sc.image);
+}
+function stageLoad(url){
+  const img=$('st-img'),w=$('st-wait');img.classList.remove('on');
+  imgLoad(img,url,{wait:ms=>{w.hidden=false;w.textContent=`그림 순서 기다리는 중… 약 ${Math.ceil(ms/1000)}초`},busy:()=>{w.hidden=false;w.textContent='그림 그리는 중…'},
+    ok:()=>{img.hidden=false;requestAnimationFrame(()=>img.classList.add('on'));w.hidden=true},fail:()=>{w.textContent='그림을 받지 못했어요'}});
+}
+$('st-reload').addEventListener('click',e=>{e.stopPropagation();const u=$('st-img').dataset.src;if(okImg(u)){stageLoad(u+'&r=m'+Date.now()%100000)}});
+function vnLoad(sc){
+  const id=sc.id||('r'+S.room.round+'-'+(sc.title||'')+'-'+String(sc.text||'').length);
+  if(id===VN.id)return;
+  VN.id=id;VN.beats=sceneBeats(sc);VN.i=0;setStageImage(sc);vnShow();
+}
+function typeText(t){
+  const el=$('st-say');VN.full=t;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=t;return}
+  let n=0;el.textContent='';
+  VN.h=setInterval(()=>{n+=2;el.textContent=t.slice(0,n);if(n>=t.length){clearInterval(VN.h);VN.h=null}},28);
+}
+function vnShow(){
+  clearInterval(VN.h);VN.h=null;
+  const b=VN.beats[VN.i]||{k:'say',who:'',text:''};
+  $('st-title').hidden=b.k!=='title';$('st-item').hidden=b.k!=='item';
+  $('st-dlg').hidden=b.k==='title'||b.k==='item';
+  $('st-more').hidden=VN.i>=VN.beats.length-1;
+  if(b.k==='title'){$('st-title-s').textContent=S.room.world.name+' · 라운드 '+Math.max(1,S.room.round);$('st-title-t').textContent=b.text}
+  if(b.k==='item'){$('st-item-n').textContent=b.text;$('st-item-w').textContent=(b.who||'파티')+'이(가) 손에 넣었다'}
+  const pc=b.who&&ready().find(p=>p.char.name===b.who),pe=$('st-por');
+  if(pc&&okImg(pc.char.portrait)&&(b.k==='say'||b.k==='roll')){if(pe.getAttribute('src')!==pc.char.portrait)pe.src=pc.char.portrait;pe.hidden=false}else pe.hidden=true;
+  if(b.k==='say'||b.k==='roll'){$('st-who').hidden=!b.who;$('st-who').textContent=b.who||'';$('st-say').className='st-say'+(b.k==='roll'?' roll':'');typeText(b.text||'')}
+}
+function vnNext(){
+  if(VN.h){clearInterval(VN.h);VN.h=null;$('st-say').textContent=VN.full;return}
+  if(VN.i<VN.beats.length-1){VN.i++;vnShow()}
+}
+$('stage').addEventListener('click',vnNext);
+$('stage').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();vnNext()}});
+$('vn-replay').onclick=()=>{VN.i=0;vnShow()};
+$('vn-skip').onclick=()=>{VN.i=Math.max(0,VN.beats.length-1);vnShow()};
+const rollBeat=(name,a,dc,oc)=>({k:'roll',who:name,text:`${statName(a.stat)} 판정 — d20 ${a.d20} ${sg(a.mod)} = ${a.total}${dc?' (난이도 '+dc+')':''}  →  ${oc}`});
+
 function renderPlay(){
   const r=S.room,me=meP();
-  $('playbanner').innerHTML!==''&&$('playbanner').dataset.w===r.world.name||($('playbanner').innerHTML=art(r.world),$('playbanner').dataset.w=r.world.name);
   const sc=r.scene||{title:'모험의 시작',text:'',choices:[]};
   $('s-title').textContent=r.phase==='ended'?'모험 종료 — '+sc.title:sc.title;
+  $('vn-skip').textContent='건너뛰기';
   $('s-round').textContent=r.round?'라운드 '+r.round:'준비 중';
-  $('s-text').textContent=sc.text||(r.busy?'게임 마스터가 이야기를 펼치는 중…':'');
+  vnLoad(sc);
   const iCan=me.role==='pc'&&me.char&&me.char.hp>0&&r.phase==='play'&&!r.busy&&r.round>0&&!(me.action&&me.action.round===r.round);
   $('s-choices').innerHTML=(sc.choices||[]).map((c,i)=>`<button data-i="${i}" ${iCan?'':'disabled'}>${esc(c)}</button>`).join('');
   const al=alive(),done=al.filter(p=>p.action&&p.action.round===r.round);
@@ -783,7 +926,9 @@ function openChar(redo){
   $('c-class').innerHTML=r.world.classes.map(([c,k],i)=>`<option value="${i}">${esc(c)} (주 능력치: ${statName(k)})</option>`).join('');
   const old=redo&&me.char;
   S.draft=old?{...old.base}:{str:0,dex:0,int:0,cha:0};
-  if(old){$('c-name').value=old.name;$('c-bio').value=old.bio||'';const i=r.world.classes.findIndex(c=>c[0]===old.cls);if(i>=0)$('c-class').value=i}
+  S.porURL=null;$('c-por').hidden=true;$('c-por').removeAttribute('src');$('c-por-msg').hidden=false;$('c-por-msg').textContent='초상화를 그려 보세요';
+  if(old){$('c-name').value=old.name;$('c-bio').value=old.bio||'';const i=r.world.classes.findIndex(c=>c[0]===old.cls);if(i>=0)$('c-class').value=i;
+    if(old.sex)$('c-sex').value=old.sex;if(old.hair)$('c-hair').value=old.hair;$('c-look').value=old.look||'';if(okImg(old.portrait))showPor(old.portrait)}
   renderDraft();show('char');
 }
 function finalStats(){const r=S.room;const k=(r.world.classes[+$('c-class').value]||[])[1];const s={...S.draft};if(k)s[k]+=1;return s}
@@ -797,12 +942,25 @@ function renderDraft(){
 $('stats').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;S.draft[b.dataset.k]=clamp(S.draft[b.dataset.k]+(+b.dataset.d),0,3);renderDraft()});
 $('c-class').addEventListener('change',renderDraft);
 $('c-rand').onclick=()=>{S.draft={str:0,dex:0,int:0,cha:0};let n=POINTS;while(n>0){const k=STATS[roll(4)-1][0];if(S.draft[k]<3){S.draft[k]++;n--}}renderDraft()};
+function draftLook(){return{cls:(S.room.world.classes[+$('c-class').value]||['모험가'])[0],sex:$('c-sex').value,hair:$('c-hair').value,look:$('c-look').value.trim().slice(0,120)}}
+function showPor(u){
+  const im=$('c-por'),m=$('c-por-msg');S.porURL=u;m.hidden=false;im.hidden=true;
+  imgLoad(im,u,{wait:ms=>{m.textContent=`무료 그림 순서 기다리는 중… 약 ${Math.ceil(ms/1000)}초`},busy:()=>{m.textContent='그리는 중… (10~40초)'},
+    ok:()=>{im.hidden=false;m.hidden=true},fail:()=>{m.textContent='그림을 받지 못했어요. 잠시 뒤 다시 눌러 주세요.'}});
+}
+$('c-draw').onclick=()=>{
+  const left=lastReq()+GAP-Date.now();if(left>3000&&S.porURL)return toast(Math.ceil(left/1000)+'초 뒤에 다시 그릴 수 있어요');
+  showPor(newImg(porPrompt(draftLook(),S.room.world),576,768));
+};
 $('c-done').onclick=async()=>{
   const name=$('c-name').value.trim();if(!name)return toast('캐릭터 이름을 지어 주세요');
   const r=S.room,cls=r.world.classes[+$('c-class').value]||['모험가','str'];
   const st=finalStats(),hp=10+st.str*2,res=4+st.int+st.cha;
-  const char={name:name.slice(0,20),cls:cls[0],bio:$('c-bio').value.trim().slice(0,160),base:{...S.draft},stats:st,hp,maxHp:hp,res,maxRes:res,items:[]};
+  const lk=draftLook();
+  const char={name:name.slice(0,20),cls:cls[0],bio:$('c-bio').value.trim().slice(0,160),base:{...S.draft},stats:st,hp,maxHp:hp,res,maxRes:res,items:[],sex:lk.sex,hair:lk.hair,look:lk.look,
+    portrait:S.porURL||imgURL(porPrompt(lk,r.world),roll(999999),576,768)};
   $('c-done').disabled=true;
+  if(!S.porURL){FRESH.add(char.portrait);imgLoad(new Image(),char.portrait,{})}
   try{await playerRef(ME).update({char,action:null});$('act-stat').innerHTML='';
     await addLog({kind:'sys',text:`${char.name} (${char.cls}) 이(가) 파티에 합류했어요.`});
     if(r.phase==='lobby'){renderWait();show('wait')}else{renderPlay();show('play')}
@@ -833,7 +991,8 @@ ${hist||'(아직 없음)'}
 현재 라운드: ${r.round}. 대략 10라운드 안에 절정과 결말에 이르도록 긴장을 조절하라.
 ${opening?'지금은 모험의 첫 장면이다. 파티가 함께 있는 이유와 첫 위기나 수수께끼를 제시하라. results는 빈 배열로.':'이번 라운드 행동:\n'+(act||'(아무도 행동하지 않음)')}
 JSON 객체 하나만 출력하라:
-{"title":"장면 제목, 15자 이내","narration":"4~7문장. 각 인물의 행동 결과를 이름을 넣어 생생하게 묘사하고, 다음 선택을 요구하는 상황으로 끝맺기","results":[{"pid":"P1","dc":13,"outcome":"성공","hp":0,"res":0,"gain":""}],"choices":["다음 행동 제안 1","제안 2","제안 3"],"ended":false}
+{"title":"장면 제목, 15자 이내","beats":[{"who":"내레이션","text":"한두 문장"},{"who":"말하는 인물 이름","text":"대사"}],"image_prompt":"English description of the current place for a background illustration, 15-30 words, no people","new_place":true,"results":[{"pid":"P1","dc":13,"outcome":"성공","hp":0,"res":0,"gain":""}],"choices":["다음 행동 제안 1","제안 2","제안 3"],"ended":false}
+beats는 5~9개로, 비주얼노벨처럼 내레이션과 등장인물(NPC나 플레이어 캐릭터)의 대사를 섞어 연출한다. 각 인물의 행동 결과를 이름을 넣어 생생하게 묘사하고, 다음 선택을 요구하는 상황으로 끝맺는다. 각 text는 한두 문장. 내레이션의 who는 "내레이션", 대사의 who는 말하는 인물의 이름. new_place는 첫 장면이거나 장소가 바뀌었으면 true, 같은 장소면 false. image_prompt는 항상 영어로 쓴다.
 outcome은 대성공, 성공, 실패, 대실패 중 하나. hp와 res는 이번 라운드의 변화량(-6~+4 정수). gain은 얻은 물건 이름 또는 빈 문자열. choices는 각 20자 이내. 모든 인물이 쓰러지거나 이야기가 결말에 이르면 ended를 true로.`;
 }
 const OUT=['대성공','성공','실패','대실패'];
@@ -842,15 +1001,21 @@ function clean(o,acts){
   o=o&&typeof o==='object'?o:{};const s=(v,n)=>String(v??'').slice(0,n);const back=new Map([...tags()].map(([id,t])=>[t,id]));
   const res=(Array.isArray(o.results)?o.results:[]).map(x=>({pid:back.get(s(x&&x.pid,8))||'',dc:clamp(Math.round(+x.dc)||12,2,30),outcome:OUT.includes(x.outcome)?x.outcome:'',hp:clamp(Math.round(+x.hp)||0,-10,10),res:clamp(Math.round(+x.res)||0,-10,10),gain:s(x.gain,30)}));
   for(const a of acts){let r=res.find(x=>x.pid===a.id);if(!r){r={pid:a.id,dc:12,outcome:'',hp:0,res:0,gain:''};res.push(r)}if(!r.outcome)r.outcome=judge(a,r.dc)}
-  return{title:s(o.title,40)||'다음 장면',narration:s(o.narration,2400)||'…',choices:(Array.isArray(o.choices)?o.choices:[]).map(c=>s(c,40)).filter(Boolean).slice(0,4),ended:!!o.ended,results:res};
+  let beats=(Array.isArray(o.beats)?o.beats:[]).map(b=>({k:'say',who:s(b&&b.who,20).trim(),text:s(b&&b.text,300).trim()})).filter(b=>b.text).slice(0,14);
+  beats.forEach(b=>{if(/^(내레이션|나레이션|해설|narrat|gm$)/i.test(b.who))b.who=''});
+  let narration=s(o.narration,2400);
+  if(!beats.length)beats=splitText(narration||'…').map(t=>({k:'say',who:'',text:t}));
+  if(!narration)narration=beats.map(b=>(b.who?b.who+': ':'')+b.text).join('\n');
+  return{beats,image_prompt:s(o.image_prompt,400),new_place:o.new_place!==false,title:s(o.title,40)||'다음 장면',narration,choices:(Array.isArray(o.choices)?o.choices:[]).map(c=>s(c,40)).filter(Boolean).slice(0,4),ended:!!o.ended,results:res};
 }
 function fallbackTurn(opening,acts){
-  const r=S.room,w=r.world,pool=SCENES[w.id]||SCENES.custom,sc=pool[Math.min(pool.length-1,Math.floor(r.round/2))];
-  if(opening)return{title:sc[0],narration:w.desc+'\n\n'+sc[1],results:[],choices:sc[2],ended:false};
+  const r=S.room,w=r.world,pool=SCENES[w.id]||SCENES.custom,idx=Math.min(pool.length-1,Math.floor(r.round/2)),sc=pool[idx];
+  const en=(SCENE_EN[w.id]||SCENE_EN.custom)[idx],moved=opening||idx!==Math.min(pool.length-1,Math.floor((r.round-1)/2));
+  if(opening)return{title:sc[0],narration:w.desc+'\n\n'+sc[1],image_prompt:en,new_place:true,results:[],choices:sc[2],ended:false};
   const results=acts.map(a=>{const o=judge(a,12);return{pid:tags().get(a.id),dc:12,outcome:o,hp:o==='대실패'?-3:o==='실패'?-1:o==='대성공'?1:0,res:o==='대성공'?1:0,gain:''}});
   const lines=acts.map((a,i)=>{const o=results[i].outcome;return `${a.char.name}의 시도는 ${o==='대성공'?'눈부시게 성공했다':o==='성공'?'통했다':o==='실패'?'아쉽게 빗나갔다':'최악의 결과를 불렀다'}.`});
   const ended=r.round>=8;
-  return{title:ended?'여정의 끝':sc[0],narration:lines.join(' ')+'\n\n'+(ended?'긴 여정이 마침내 끝을 맺는다.':sc[1]),results,choices:ended?[]:sc[2],ended};
+  return{title:ended?'여정의 끝':sc[0],narration:lines.join(' ')+'\n\n'+(ended?'긴 여정이 마침내 끝을 맺는다.':sc[1]),image_prompt:en,new_place:moved,results,choices:ended?[]:sc[2],ended};
 }
 async function aiTurn(opening,force){
   const r=S.room;if(!r||S.busy)return;if(r.hostId!==ME)return;
@@ -864,15 +1029,20 @@ async function aiTurn(opening,force){
     if(!out)out=fallbackTurn(opening,acts);
     out=clean(out,acts);
     let t=Date.now();
+    const rolls=[],items=[];
     for(const a of acts){
       const x=out.results.find(y=>y.pid===a.id);
+      rolls.push(rollBeat(a.char.name,a.action,x.dc,x.outcome));if(x.gain)items.push({k:'item',who:a.char.name,text:x.gain});
       await DB.collection('rooms/'+S.code+'/log').doc(rid(14)).set({t:t++,kind:'act',who:a.id,name:a.char.name,text:a.action.text,stat:a.action.stat,d20:a.action.d20,total:a.action.total,dc:x.dc,outcome:x.outcome,note:[x.hp?'HP '+sg(x.hp):'',x.res?r.world.res+' '+sg(x.res):'',x.gain?'획득: '+x.gain:''].filter(Boolean).join(', ')});
       if(x.hp||x.res||x.gain){const c=JSON.parse(JSON.stringify(a.char));c.hp=clamp(c.hp+x.hp,0,c.maxHp);c.res=clamp(c.res+x.res,0,c.maxRes);if(x.gain)c.items=[...(c.items||[]),x.gain].slice(-8);await playerRef(a.id).update({char:c})}
     }
     const allDown=!opening&&ready().every(p=>{const x=out.results.find(y=>y.pid===p.id);return p.char.hp+(x?x.hp:0)<=0});
     const ended=out.ended||allDown;
     await DB.collection('rooms/'+S.code+'/log').doc(rid(14)).set({t:t++,kind:'narr',title:out.title,text:out.narration});
-    await roomRef().update({scene:{title:out.title,text:out.narration,choices:ended?[]:out.choices},round:r.round+1,busy:false,phase:ended?'ended':'play',updated:Date.now()});
+    let image=(r.scene&&okImg(r.scene.image))?r.scene.image:'';
+    if(opening||out.new_place||!image)image=newImg(bgPrompt(out.image_prompt||(SCENE_EN[r.world.id]||SCENE_EN.custom)[0],r.world));
+    const beats=[{k:'title',text:out.title},...rolls,...out.beats,...items];
+    await roomRef().update({scene:{id:rid(8),title:out.title,text:out.narration,beats,image,choices:ended?[]:out.choices},round:r.round+1,busy:false,phase:ended?'ended':'play',updated:Date.now()});
   }catch(e){handleErr(e);try{await roomRef().update({busy:false})}catch(_){}}
   S.busy=false;
 }
@@ -898,7 +1068,8 @@ $('gm-ai').onclick=async()=>{
   const r=S.room,acts=alive().filter(p=>p.action&&p.action.round===r.round);
   $('gm-ai').disabled=true;$('gm-ai').textContent='AI가 쓰는 중…';
   try{const out=clean(await aiJSON(buildPrompt(r.round<=1&&!acts.length,acts)),acts);
-    $('gm-title').value=out.title;$('gm-text').value=out.narration;$('gm-choices').value=out.choices.join('\n');
+    $('gm-title').value=out.title;$('gm-text').value=out.beats.map(b=>(b.who?b.who+': ':'')+b.text).join('\n');$('gm-choices').value=out.choices.join('\n');
+    if(out.new_place&&out.image_prompt)$('gm-img').value=out.image_prompt;
     for(const x of out.results)if(x.pid)gmOver[x.pid]=x.outcome;renderGM();
     toast('초안을 채웠어요. 고친 뒤 공개하세요. HP 변화는 직접 조정해 주세요.');
   }catch(e){console.error(e);toast('AI 초안을 받지 못했어요')}
@@ -912,10 +1083,15 @@ $('gm-pub').onclick=async()=>{
   $('gm-pub').disabled=true;
   try{let t=Date.now();
     for(const p of acts){const a=p.action;await DB.collection('rooms/'+S.code+'/log').doc(rid(14)).set({t:t++,kind:'act',who:p.id,name:p.char.name,text:a.text,stat:a.stat,d20:a.d20,total:a.total,dc,outcome:gmOver[p.id]||judge(p,dc)})}
+    const says=[];
+    for(const line of text.split(/\n+/)){const m=line.match(/^\s*([^:：]{1,14})\s*[:：]\s*(.+)$/);if(m)says.push({k:'say',who:m[1].trim(),text:m[2].trim()});else for(const x of splitText(line))says.push({k:'say',who:'',text:x})}
+    const rolls=acts.map(p=>rollBeat(p.char.name,p.action,dc,gmOver[p.id]||judge(p,dc)));
+    const ip=$('gm-img').value.trim();
+    const image=ip?newImg(bgPrompt(ip,r.world)):((r.scene&&okImg(r.scene.image))?r.scene.image:'');
     await DB.collection('rooms/'+S.code+'/log').doc(rid(14)).set({t:t++,kind:'narr',title,text});
-    await roomRef().update({scene:{title,text,choices},round:r.round+1,updated:Date.now()});
+    await roomRef().update({scene:{id:rid(8),title,text,beats:[{k:'title',text:title},...rolls,...says],image,choices},round:r.round+1,updated:Date.now()});
     for(const k in gmOver)delete gmOver[k];
-    $('gm-title').value='';$('gm-text').value='';$('gm-choices').value='';
+    $('gm-title').value='';$('gm-text').value='';$('gm-choices').value='';$('gm-img').value='';
   }catch(e){handleErr(e)}
   $('gm-pub').disabled=false;
 };

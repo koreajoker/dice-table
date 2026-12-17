@@ -627,7 +627,8 @@ async function oaChat(base,key,model,prompt,extra){
   let r=await send(body);
   if(r.status===400){delete body.response_format;delete body.reasoning_effort;r=await send(body)}
   if(!r.ok){let m='';try{const j=await r.json();m=j.error&&(j.error.message||j.error)||''}catch(e){}
-    throw{code:r.status===429||r.status===402?'rate_limited':'http_'+r.status,message:String(m||'HTTP '+r.status).slice(0,200),retry:+r.headers.get('retry-after')||0}}
+    if(r.status===401||r.status===403)m='키가 올바르지 않아요. 발급 화면에서 키 전체를 다시 복사해 붙여넣거나 새 키를 만들어 주세요. (서버 응답: '+String(m||r.status).slice(0,60)+')';
+    throw{code:r.status===429||r.status===402?'rate_limited':'http_'+r.status,message:String(m||'HTTP '+r.status).slice(0,240),retry:+r.headers.get('retry-after')||0}}
   const j=await r.json();return parseLoose(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content);
 }
 const GROQ='https://api.groq.com/openai/v1',OR='https://openrouter.ai/api/v1';
@@ -1365,7 +1366,8 @@ $('aibtn').onclick=openSettings;$('ai-close').onclick=closeSettings;
 $('settings').addEventListener('click',e=>{if(e.target===$('settings'))closeSettings()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('settings').hidden)closeSettings()});
 const readCfg=()=>({key:$('ai-key').value.trim(),model:$('ai-model').value.trim()});
-function saveKeys(){try{
+const cleanKey=id=>{const v=$(id).value.replace(/[\s"'`]/g,'');$(id).value=v;return v};
+function saveKeys(){for(const id of['ai-key','k-groq','k-or','k-pol'])cleanKey(id);try{
   localStorage.setItem('trpg-ai-key',$('ai-key').value.trim());localStorage.setItem('trpg-ai-model',$('ai-model').value.trim());
   localStorage.setItem('trpg-groq-key',$('k-groq').value.trim());localStorage.setItem('trpg-or-key',$('k-or').value.trim());localStorage.setItem('trpg-pol-key',$('k-pol').value.trim());
   localStorage.setItem('trpg-ai-order',$('ai-order').value)}catch(e){}
@@ -1374,6 +1376,8 @@ $('ai-save').onclick=()=>{saveKeys();$('ai-status').textContent=aiOn()?'저장�
 $('ai-clear').onclick=()=>{for(const id of['ai-key','k-groq','k-or','k-pol'])$(id).value='';saveKeys();$('ai-status').textContent='키를 모두 지웠어요.'};
 $('ai-test').onclick=async()=>{
   saveKeys();const names=['groq','gemini','or'].filter(n=>getK(n));
+  const shape={groq:[/^gsk_/,'gsk_'],gemini:[/^AIza/,'AIza'],or:[/^sk-or-/,'sk-or-'],pol:[/^(sk|pk)_/,'sk_ 또는 pk_']},warn=[];
+  for(const n in shape){const k=getK(n);if(k&&!shape[n][0].test(k))warn.push(`! ${n==='pol'?'Pollinations':PROVS[n].name} 키는 보통 ${shape[n][1]}로 시작해요. 다른 칸에 넣었거나 일부만 복사됐는지 확인해 주세요.`)}
   if(!names.length&&!getK('pol'))return $('ai-status').textContent='키를 하나 이상 입력해 주세요.';
   $('ai-test').disabled=true;$('ai-status').textContent='확인 중…';const lines=[];
   const q='JSON만 출력: {"ok":true,"msg":"모험가에게 건네는 10자 이내 인사"}';
@@ -1382,7 +1386,7 @@ $('ai-test').onclick=async()=>{
     catch(e){lines.push(`✗ ${PROVS[n].name}: ${String(e.message||e.code||'오류').slice(0,120)}`)}}));
   if(getK('pol')){const t0=performance.now();try{await fastImg('anime style small red dice on a wooden table',256,256);lines.push(`✓ 빠른 그림 ${((performance.now()-t0)/1000).toFixed(1)}초`)}catch(e){lines.push('✗ 빠른 그림: '+(e.code||'오류')+' (키를 확인해 주세요)')}}
   for(const k in COOL)delete COOL[k];
-  $('ai-status').textContent=lines.join('\n');$('ai-test').disabled=false};
+  $('ai-status').textContent=[...lines,...warn].join('\n');$('ai-test').disabled=false};
 
 /* ---------- 앱 설치 ---------- */
 let installEvt=null;

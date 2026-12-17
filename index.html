@@ -113,7 +113,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .modal .card{width:min(560px,100%);max-height:90vh;overflow-y:auto}
 .top{padding-top:max(12px,env(safe-area-inset-top,0px))}
 .scene{padding:clamp(10px,1.6vw,18px)}
-.stage{position:relative;aspect-ratio:16/9;width:min(100%,calc(78vh*16/9));margin-inline:auto;border-radius:16px;overflow:hidden;background:#120810;cursor:pointer;user-select:none;-webkit-user-select:none}
+.stage{position:relative;aspect-ratio:16/9;width:min(100%,calc(66vh*16/9));margin-inline:auto;border-radius:16px;overflow:hidden;background:#120810;cursor:pointer;user-select:none;-webkit-user-select:none}
 .st-bg,.st-bg svg,.st-img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .st-img{object-fit:cover;opacity:0;transition:opacity .8s}
 .st-img.on{opacity:1}
@@ -145,7 +145,15 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .pc .head{display:flex;gap:10px;align-items:center}
 @media(max-width:560px){.stage{aspect-ratio:3/4;width:100%}.st-por{height:58%}.st-dlg{min-height:34%}}
 [hidden]{display:none!important}
-@media(max-width:900px){.play,.hero{grid-template-columns:minmax(0,1fr)}.log{max-height:420px}}
+.playv{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(320px,1fr);gap:18px;padding-block:16px;align-items:start}
+.pleft,.pright{display:grid;gap:18px;align-content:start;min-width:0}
+.scene-info{display:grid;gap:12px}.scene-info h2{font-size:clamp(18px,1.8vw,24px)}
+.statcard .party{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));margin-top:12px}
+.statcard .pc .face{width:64px;height:64px;border-radius:12px;object-position:top}
+.statcard .pc.me{box-shadow:0 0 0 2px var(--c)}
+.pright .log{max-height:340px}
+@media(min-width:901px){.pright{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;padding-right:2px;scrollbar-width:thin}}
+@media(max-width:900px){.play,.hero,.playv{grid-template-columns:minmax(0,1fr)}.log{max-height:420px}.stage{width:100%}}
 @media(max-width:560px){.grid2,.modes{grid-template-columns:minmax(0,1fr)}.stat{grid-template-columns:4.2em 44px 2.6em 44px minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -352,7 +360,8 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 
 <!-- 플레이 -->
 <section id="v-play" hidden>
-  <div class="wrap" style="padding-top:16px">
+  <div class="wrap playv">
+    <div class="pleft">
       <div class="card scene">
         <div class="stage" id="stage" tabindex="0" role="button" aria-label="다음 대사 보기">
           <div class="st-bg" id="st-bg"></div>
@@ -364,14 +373,17 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
           <div class="st-dlg" id="st-dlg"><div class="st-who" id="st-who" hidden></div><div class="st-say" id="st-say"></div><span class="st-more" id="st-more">▼</span></div>
           <div class="st-hud"><span class="chip" id="s-round"></span><span class="st-wait" id="st-wait" hidden>그림 그리는 중…</span><button class="st-re" id="st-reload" title="그림이 이상하면 다시 불러와요">그림 다시 불러오기</button></div>
         </div>
+      </div>
+      <div class="card statcard"><h3>캐릭터 스탯</h3><div class="party" id="party"></div></div>
+    </div>
+
+    <div class="pright">
+      <div class="card scene-info">
         <div class="row" style="justify-content:space-between"><h2 id="s-title"></h2><div class="row"><button class="ghost" id="vn-replay">처음부터</button><button class="ghost" id="vn-skip">전체 보기</button></div></div>
         <div class="choices" id="s-choices"></div>
         <div class="note" id="s-status"></div>
         <div class="row" id="hostctl"></div>
       </div>
-  </div>
-  <div class="wrap play">
-    <div class="col">
       <div class="card" id="composer">
         <h3>내 행동</h3>
         <div id="c-form">
@@ -403,10 +415,6 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
         <textarea id="gm-choices" maxlength="200" style="min-height:70px"></textarea>
         <div class="row" style="margin-top:12px"><button class="ghost" id="gm-ai">AI 초안 받기</button><button class="pri" id="gm-pub" style="flex:1">장면 공개</button><button class="ghost" id="gm-end">모험 끝내기</button></div>
       </div>
-    </div>
-
-    <div class="col">
-      <div class="card"><h3>파티</h3><div class="party" id="party" style="margin-top:12px"></div></div>
       <div class="card">
         <h3>이야기 기록</h3>
         <div class="log" id="log" style="margin-top:12px"></div>

@@ -63,3 +63,19 @@ Netlify(app.netlify.com → Add new site → Deploy manually → 폴더 끌어�
 - 일부 회사·학교 와이파이나 통신사 망에서는 기기끼리 직접 연결이 막힐 수 있습니다. 그럴 땐 다른 와이파이나 모바일 데이터로 바꿔 보세요.
 - 앱스토어(구글 플레이·앱스토어) 등록은 이 PWA를 감싸서 할 수 있지만 개발자 등록비가 듭니다 (구글 1회 25달러, 애플 연 99달러). PWA 설치는 무료입니다.
 - 새 버전을 올렸는데 바뀌지 않으면 `sw.js`의 `CACHE` 값을 `dicetable-v2`처럼 바꿔 다시 올리세요.
+
+## 더 빠르게 · AI 자동 교체
+
+「AI 설정」에 무료 키를 여러 개 넣을 수 있습니다. 모두 방장 기기에만 저장됩니다.
+
+| 키 | 역할 | 발급 |
+|---|---|---|
+| Groq | 가장 빠른 AI (보통 몇 초) | https://console.groq.com/keys |
+| Gemini | 한국어 이야기 품질이 좋음 | https://aistudio.google.com/apikey |
+| OpenRouter | 무료 모델 예비용 | https://openrouter.ai/keys |
+| Pollinations | 그림을 45초 대기 없이 빠르게 | https://enter.pollinations.ai |
+
+- 한 AI가 사용량 한도(429)·오류·25~30초 시간 초과에 걸리면 자동으로 다음 AI로 넘어가고 화면에 알림이 뜹니다. 한도에 걸린 AI는 잠시 건너뜁니다. 모두 안 되면 준비된 장면으로 이어갑니다.
+- 순서는 「빠른 것 먼저(Groq→Gemini→OpenRouter)」 또는 「품질 먼저(Gemini→Groq→OpenRouter)」로 고를 수 있습니다.
+- Gemini는 생각(thinking) 단계를 최소로 줄여 응답을 빠르게 받습니다.
+- 장면 글이 먼저 공개되고, 그림은 준비되는 대로 붙습니다. Pollinations 키가 있으면 그림을 작은 JPEG로 받아 모두의 화면에 함께 보여 줍니다.

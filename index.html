@@ -165,14 +165,24 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
     <div class="row" style="justify-content:space-between"><h2 id="set-h">AI 설정</h2><button class="ghost" id="ai-close">닫기</button></div>
     <div id="ai-claude" hidden><p>지금은 Claude 안에서 실행 중이라 Claude가 AI GM을 맡아요. 따로 설정할 것이 없어요.</p></div>
     <div id="ai-form">
-      <p class="mute">AI GM은 <b>무료 Google Gemini API 키</b>로 동작해요. 키가 없으면 미리 준비된 장면으로 진행하는 간이 자동 진행이나 사람 GM으로 플레이할 수 있어요.</p>
-      <p class="small mute">키는 <b>방장(또는 GM) 기기 한 곳</b>에만 있으면 되고, 이 기기에만 저장돼요. 발급: <a href="https://aistudio.google.com/apikey" style="color:var(--gold)">aistudio.google.com/apikey</a> (Google 계정으로 로그인 → Create API key). 무료 등급은 분당·일일 호출 횟수 제한이 있고, 무료 등급으로 보낸 내용은 Google의 서비스 개선에 쓰일 수 있어요.</p>
-      <label for="ai-key">Gemini API 키</label>
+      <p class="mute">무료 AI 키를 <b>하나 이상</b> 넣어 주세요. 여러 개 넣으면 한 곳의 사용량이 다 되거나 응답이 늦을 때 <b>자동으로 다음 AI로 바꿔요</b>. 모두 안 되면 준비된 장면으로 이어가요.</p>
+      <p class="small mute">키는 <b>방장(또는 GM) 기기 한 곳</b>에만 있으면 되고, 이 기기에만 저장돼요. 무료 등급으로 보낸 내용은 각 회사의 서비스 개선에 쓰일 수 있어요.</p>
+      <label for="k-groq">Groq 키 · 가장 빠름 <a href="https://console.groq.com/keys" target="_blank" rel="noopener" style="color:var(--gold)">발급</a></label>
+      <input id="k-groq" type="password" autocomplete="off" spellcheck="false" placeholder="gsk_…">
+      <label for="ai-key">Gemini 키 · 한국어 품질 좋음 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--gold)">발급</a></label>
       <input id="ai-key" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…">
-      <label for="ai-model">모델 (선택)</label>
+      <label for="k-or">OpenRouter 키 · 무료 모델 예비용 <a href="https://openrouter.ai/keys" target="_blank" rel="noopener" style="color:var(--gold)">발급</a></label>
+      <input id="k-or" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-…">
+      <label for="ai-order">쓰는 순서</label>
+      <select id="ai-order"><option value="speed">빠른 것 먼저 (Groq → Gemini → OpenRouter)</option><option value="quality">품질 먼저 (Gemini → Groq → OpenRouter)</option></select>
+      <label for="ai-model">Gemini 모델 (선택)</label>
       <input id="ai-model" spellcheck="false" placeholder="비워 두면 자동 선택 (권장)">
-      <div class="row" style="margin-top:14px"><button class="pri" id="ai-save" style="flex:1">저장</button><button class="ghost" id="ai-test">연결 테스트</button><button class="ghost" id="ai-clear">키 지우기</button></div>
-      <p class="small" id="ai-status" style="color:var(--gold)"></p>
+      <h3 style="margin-top:16px">빠른 그림</h3>
+      <p class="small mute">무료 Pollinations 키를 넣으면 그림이 45초 대기 없이 몇 초 만에 나와요. 키가 없거나 실패하면 지금처럼 무료 대기 방식으로 그려요.</p>
+      <label for="k-pol">Pollinations 키 <a href="https://enter.pollinations.ai" target="_blank" rel="noopener" style="color:var(--gold)">발급</a></label>
+      <input id="k-pol" type="password" autocomplete="off" spellcheck="false" placeholder="sk_… 또는 pk_…">
+      <div class="row" style="margin-top:14px"><button class="pri" id="ai-save" style="flex:1">저장</button><button class="ghost" id="ai-test">연결 테스트</button><button class="ghost" id="ai-clear">키 모두 지우기</button></div>
+      <p class="small" id="ai-status" style="color:var(--gold);white-space:pre-line"></p>
     </div>
     <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
     <h3>앱으로 설치하기</h3>
@@ -273,8 +283,8 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
     </div>
     <div class="card" id="ai-setup" hidden>
       <h3>AI GM 켜기 (무료 · 2분)</h3>
-      <p class="mute" style="margin-top:6px">AI가 이야기를 쓰려면 방장 기기에 무료 Google Gemini 키가 한 번 필요해요. 결제 정보는 필요 없어요.</p>
-      <p>1. <a href="https://aistudio.google.com/apikey" style="color:var(--gold)">aistudio.google.com/apikey</a> 를 열고 Google 계정으로 로그인<br>2. <b>Create API key</b>를 눌러 키 만들기<br>3. 키를 복사해서 아래 버튼으로 붙여넣고 <b>연결 테스트</b></p>
+      <p class="mute" style="margin-top:6px">AI가 이야기를 쓰려면 방장 기기에 무료 AI 키가 하나 이상 필요해요. 결제 정보는 필요 없어요. 여러 개 넣으면 한도가 다 될 때 자동으로 바꿔 가며 써요.</p>
+      <p>· <a href="https://console.groq.com/keys" target="_blank" rel="noopener" style="color:var(--gold)">Groq</a> — 가장 빨라요 (몇 초)<br>· <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--gold)">Gemini</a> — 한국어 이야기 품질이 좋아요<br>· <a href="https://enter.pollinations.ai" target="_blank" rel="noopener" style="color:var(--gold)">Pollinations</a> — 그림을 대기 없이 빠르게<br>로그인 → 키 만들기 → 복사해서 아래 버튼으로 붙여넣고 <b>연결 테스트</b></p>
       <button class="sec" id="ai-open">AI 설정 열기</button>
       <p class="small mute">키 없이 만들면 미리 준비된 장면으로 간이 자동 진행돼요.</p>
     </div>
@@ -594,7 +604,60 @@ async function pickModels(key,force){
   try{localStorage.setItem('trpg-ai-auto',JSON.stringify({key:key.slice(-6),at:Date.now(),list}))}catch(e){}
   return list;
 }
-const aiOn=()=>!!(SAMPLE||aiCfg().key);
+const KEYS={gemini:'trpg-ai-key',groq:'trpg-groq-key',or:'trpg-or-key',pol:'trpg-pol-key'};
+const getK=n=>{try{return localStorage.getItem(KEYS[n])||''}catch(e){return ''}};
+const aiOn=()=>!!(SAMPLE||getK('gemini')||getK('groq')||getK('or'));
+function withTimeout(ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return{signal:c.signal,done:()=>clearTimeout(t)}}
+function parseLoose(txt){
+  txt=String(txt||'').trim().replace(/^```(?:json)?\s*/,'').replace(/```\s*$/,'');
+  try{return JSON.parse(txt)}catch(e){const i=txt.indexOf('{'),j=txt.lastIndexOf('}');if(i>=0&&j>i){try{return JSON.parse(txt.slice(i,j+1))}catch(_){}}}
+  throw{code:'bad_json',message:'AI 응답 형식이 올바르지 않아요'};
+}
+async function listCached(name,fetcher){
+  try{const c=JSON.parse(localStorage.getItem('trpg-ml-'+name)||'null');if(c&&Date.now()-c.at<864e5&&c.list.length)return c.list}catch(e){}
+  const list=await fetcher();try{localStorage.setItem('trpg-ml-'+name,JSON.stringify({at:Date.now(),list}))}catch(e){}return list;
+}
+function prefer(ids,pref,n){const out=[];for(const p of pref){const m=ids.find(i=>p.test(i)&&!out.includes(i));if(m)out.push(m)}return(out.length?out:ids).slice(0,n)}
+// OpenAI 호환 채팅 API (Groq, OpenRouter)
+async function oaChat(base,key,model,prompt,extra){
+  const body={model,messages:[{role:'system',content:'You are a tabletop RPG game master. Reply with a single JSON object only.'},{role:'user',content:prompt}],temperature:0.9,max_tokens:2000,response_format:{type:'json_object'},...(extra||{})};
+  const send=async b=>{const t=withTimeout(25000);
+    try{return await fetch(base+'/chat/completions',{method:'POST',signal:t.signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify(b)})}
+    catch(e){throw{code:'timeout',message:e&&e.name==='AbortError'?'응답 시간 초과':'네트워크 오류'}}finally{t.done()}};
+  let r=await send(body);
+  if(r.status===400){delete body.response_format;delete body.reasoning_effort;r=await send(body)}
+  if(!r.ok){let m='';try{const j=await r.json();m=j.error&&(j.error.message||j.error)||''}catch(e){}
+    throw{code:r.status===429||r.status===402?'rate_limited':'http_'+r.status,message:String(m||'HTTP '+r.status).slice(0,200),retry:+r.headers.get('retry-after')||0}}
+  const j=await r.json();return parseLoose(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content);
+}
+const GROQ='https://api.groq.com/openai/v1',OR='https://openrouter.ai/api/v1';
+const groqModels=key=>listCached('groq'+key.slice(-6),async()=>{
+  const r=await fetch(GROQ+'/models',{headers:{Authorization:'Bearer '+key}});if(!r.ok)throw{code:'http_'+r.status,message:'Groq 키를 확인해 주세요'};
+  const ids=((await r.json()).data||[]).map(m=>m.id).filter(i=>!/whisper|guard|tts|orpheus|compound|prompt|playai|distil|safeguard/i.test(i));
+  return prefer(ids,[/gpt-oss-120b/,/llama-3\.3-70b/,/kimi-k2/,/qwen3/,/llama-4-maverick/,/gpt-oss-20b/,/llama-4-scout/,/llama-3\.1-8b/],3)});
+const orModels=()=>listCached('or',async()=>{
+  const r=await fetch(OR+'/models');if(!r.ok)throw{code:'http_'+r.status,message:'OpenRouter 모델 목록을 받지 못했어요'};
+  const ids=((await r.json()).data||[]).map(m=>m.id).filter(i=>/:free$/.test(i));
+  return prefer(ids,[/deepseek-(chat|v3)/,/gpt-oss-120b/,/llama-3\.3-70b/,/gemma-3-27b/,/qwen3/,/mistral-small/,/glm/],3)});
+async function tryModels(models,fn){let last;for(const m of models){try{return[await fn(m),m]}catch(e){last=e;if(e&&/^http_40[13]$/.test(e.code))throw e}}throw last}
+const PROVS={
+  groq:{name:'Groq',call:async p=>{const k=getK('groq');return tryModels(await groqModels(k),m=>oaChat(GROQ,k,m,p,/gpt-oss/.test(m)?{reasoning_effort:'low'}:{}))}},
+  gemini:{name:'Gemini',call:async p=>{const v=await gemini(p);return[v,gemini.used]}},
+  or:{name:'OpenRouter',call:async p=>{const k=getK('or');return tryModels(await orModels(),m=>oaChat(OR,k,m,p))}},
+};
+const COOL={};
+// 키가 있는 AI를 순서대로 시도하고, 한도·오류·시간 초과면 다음 AI로 넘어감
+async function aiText(prompt,only){
+  const base=(localStorage.getItem('trpg-ai-order')==='quality'?['gemini','groq','or']:['groq','gemini','or']).filter(n=>getK(n)&&(!only||only===n));
+  if(!base.length)throw{code:'no_key',message:'AI 키가 없어요'};
+  const now=Date.now(),live=base.filter(n=>!(COOL[n]>now)),list=live.length?live:base;
+  let last;aiText.skipped=0;
+  for(const n of list){
+    try{const[v,m]=await PROVS[n].call(prompt);aiText.prov=n;aiText.used=PROVS[n].name+' · '+m;delete COOL[n];return v}
+    catch(e){console.warn('AI',n,e);last=e;aiText.skipped++;COOL[n]=Date.now()+(e&&e.code==='rate_limited'?Math.max(60,e.retry||0)*1000:/^http_40[13]$/.test(e&&e.code)?600000:30000)}
+  }
+  throw last;
+}
 async function gemini(prompt,cfg){
   cfg=cfg||aiCfg();
   let models=cfg.model?[cfg.model]:[];
@@ -602,20 +665,26 @@ async function gemini(prompt,cfg){
   let last=null;
   for(const m of models){
     try{const v=await geminiOne(prompt,cfg.key,m);gemini.used=m;return v}
-    catch(e){last=e;if(!/^(rate_limited|http_404|http_400|http_503|http_500|bad_json)$/.test(e.code||''))throw e}
+    catch(e){last=e;if(!/^(rate_limited|http_404|http_400|http_5\d\d|bad_json|timeout)$/.test(e.code||''))throw e}
   }
   throw last;
 }
 async function geminiOne(prompt,key,model){
-  const r=await fetch(GAPI+'/'+encodeURIComponent(model)+':generateContent',{
-    method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
-    body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.9}})});
+  // 빠르게: 생각(thinking) 단계를 최소로. 모델이 거부하면 그 설정 없이 다시
+  const think=/2\.5/.test(model)?{thinkingBudget:/pro/.test(model)?128:0}:/gemini-[3-9]/.test(model)?{thinkingLevel:'low'}:null;
+  const send=async tc=>{const t=withTimeout(30000);
+    try{return await fetch(GAPI+'/'+encodeURIComponent(model)+':generateContent',{method:'POST',signal:t.signal,headers:{'Content-Type':'application/json','x-goog-api-key':key},
+      body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.9,maxOutputTokens:4096,...(tc?{thinkingConfig:tc}:{})}})})}
+    catch(e){throw{code:'timeout',message:e&&e.name==='AbortError'?'응답 시간 초과':'네트워크 오류'}}finally{t.done()}};
+  let r=await send(think);
+  if(r.status===400&&think)r=await send(null);
   if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw{code:r.status===429?'rate_limited':'http_'+r.status,message:m||('HTTP '+r.status)}}
   const j=await r.json();
   const txt=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.text||'').join('').trim();
   try{return JSON.parse(txt.replace(/^```(?:json)?\s*/,'').replace(/```\s*$/,''))}catch(e){throw{code:'bad_json',message:'AI 응답 형식이 올바르지 않아요'}}
 }
-const aiJSON=prompt=>SAMPLE?SAMPLE.json(prompt,{modelTier:'default'}):gemini(prompt);
+const aiJSON=async prompt=>{if(SAMPLE)return SAMPLE.json(prompt,{modelTier:'default'});
+  const v=await aiText(prompt);if(aiText.skipped)toast('AI를 '+PROVS[aiText.prov].name+'(으)로 바꿔서 이어가요');return v};
 
 /* ---------- 상태 ---------- */
 const S={code:null,room:null,players:[],log:[],subs:[],mode:'ai',world:'fantasy',draft:null,busy:false,seenAuto:-1};
@@ -659,7 +728,7 @@ function renderCreate(){
   $('customw').hidden=S.world!=='custom';
   $('m-ai').setAttribute('aria-pressed',S.mode==='ai');$('m-gm').setAttribute('aria-pressed',S.mode==='gm');
   $('ai-setup').hidden=aiOn()||S.mode!=='ai';
-  $('ainote').textContent=aiOn()?'AI 연결됨':'AI 키가 없으면 간이 자동 진행으로 대신해요. 상단 「AI 설정」에서 무료 Gemini 키를 넣을 수 있어요.';
+  $('ainote').textContent=aiOn()?'AI 연결됨':'AI 키가 없으면 간이 자동 진행으로 대신해요. 상단 「AI 설정」에서 무료 AI 키를 넣을 수 있어요.';
 }
 $('worlds').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){S.world=b.dataset.w;renderCreate()}});
 $('ai-open').onclick=()=>openSettings();
@@ -786,7 +855,22 @@ const STYLE={fantasy:'dark fantasy medieval world',horror:'gothic horror, foggy 
 const CLASS_EN={전사:'warrior in plate armor with a sword',마법사:'mage in robes holding a staff',도적:'hooded rogue with daggers',성직자:'cleric with a holy symbol',레인저:'ranger with bow and cloak',탐정:'1920s detective in a trench coat',의사:'doctor in a vintage coat',기자:'journalist with a camera',신부:'catholic priest',선원:'rugged sailor',파일럿:'spaceship pilot in a flight suit',엔지니어:'space engineer with tools',의무관:'medical officer in sci-fi uniform',보안요원:'armored security officer',협상가:'elegant diplomat',검객:'wuxia swordsman',도사:'taoist priest',권사:'martial artist',의원:'herbal physician',낭인:'wandering ronin'};
 const SCENE_EN={fantasy:['ruined castle gate, stairs descending into a blue glowing dungeon','narrow dungeon corridor with traps, torchlight','giant stone guardian statue with glowing runes blocking a door','treasure chamber with an ashen crown on an altar, golden dust'],horror:['foggy harbor pier at night, a lone boat, old lighthouse','abandoned lighthouse interior, scattered wet journal pages','dark cellar of an old house, seawater stains on stone walls','stormy night sea with pale ghostly figures rising from waves'],sf:['dim space station docking corridor with red emergency lights','stuck elevator shaft in a space station, sparks','quarantine lab with glass windows, eerie silhouettes','glowing red reactor core room in a space station'],wuxia:['rainy old chinese inn at night, lanterns','bamboo forest in mist','ruined mountain temple with a buddha statue','cliff top above the clouds at sunset'],custom:['mysterious crossroads at dusk','road blocked by a strange silhouette','ancient hidden ruins','final gate glowing with light']};
 const imgURL=(prompt,seed,w,h)=>IMG_HOST+encodeURIComponent(String(prompt).slice(0,500))+`?width=${w||1024}&height=${h||576}&seed=${seed}&safe=true`;
-const okImg=u=>typeof u==='string'&&u.startsWith(IMG_HOST);
+const okImg=u=>typeof u==='string'&&(u.startsWith(IMG_HOST)||/^data:image\/(jpeg|png|webp);base64,/.test(u));
+const fastOn=()=>!SAMPLE&&!!getK('pol');
+// 키로 Pollinations에서 바로 그림을 받아 작은 JPEG로 줄임 (모두의 화면에 같이 보이도록 데이터로 공유)
+async function fastImg(prompt,w,h){
+  const k=getK('pol');if(!k)throw{code:'no_key'};let last;
+  for(const model of['flux','zimage']){
+    const t=withTimeout(45000);
+    try{const r=await fetch('https://gen.pollinations.ai/image/'+encodeURIComponent(String(prompt).slice(0,500))+`?model=${model}&width=${w}&height=${h}&seed=${roll(999999)}&safe=true&nologo=true`,{headers:{Authorization:'Bearer '+k},signal:t.signal});
+      if(!r.ok)throw{code:'http_'+r.status};const b=await r.blob();if(!/^image\//.test(b.type))throw{code:'bad_img'};
+      const bm=await createImageBitmap(b),c=document.createElement('canvas'),sc=Math.min(1,w/bm.width);
+      c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+      return c.toDataURL('image/jpeg',0.74);
+    }catch(e){last=e}finally{t.done()}
+  }
+  throw last;
+}
 const bgPrompt=(d,w)=>`anime screenshot style background art, ${d}, ${STYLE[w.id]||STYLE.custom}, 2D hand-painted anime scenery, cel shading, vibrant colors, soft cinematic lighting, highly detailed, no people, no text`;
 const SEX_EN={'young man':'anime boy','young woman':'anime girl','androgynous person':'androgynous anime character'};
 const porPrompt=(c,w)=>`flat 2D anime illustration, anime screenshot style, thick clean lineart, flat cel shading, bright anime colors, ${SEX_EN[c.sex]||'anime character'} with ${c.hair||'black'} hair, ${c.look?c.look+', ':''}big expressive anime eyes, ${CLASS_EN[c.cls]||c.cls}, ${({fantasy:'fantasy',horror:'gothic',sf:'sci-fi',wuxia:'wuxia'})[w.id]||''} outfit, upper body portrait, facing viewer, soft pastel background, visual novel sprite art, not realistic, not photo, not 3d`;
@@ -797,6 +881,7 @@ const markReq=()=>{try{localStorage.setItem('trpg-img-last',String(Date.now()))}
 // img에 url을 불러옴. 이 기기가 방금 만든(fresh) 주소가 너무 빨리 오면 무료 서비스의 대기 그림으로 보고 47초 뒤 다시 시도
 function imgLoad(img,url,o){
   const key=url;img.dataset.want=key;let tries=0;
+  if(url.startsWith('data:')){img.onload=()=>o.ok&&o.ok();img.onerror=()=>o.fail&&o.fail();img.src=url;return}
   const go=u=>{
     if(img.dataset.want!==key)return;
     const wait=lastReq()+GAP-Date.now();
@@ -830,6 +915,7 @@ function sceneBeats(sc){
 function setStageImage(sc){
   const w=S.room.world,img=$('st-img');
   if($('st-bg').dataset.w!==w.name){$('st-bg').innerHTML=art(w);$('st-bg').dataset.w=w.name;img.hidden=true;img.classList.remove('on');img.dataset.src=''}
+  if(sc.drawing&&!okImg(sc.image)){$('st-wait').hidden=false;$('st-wait').textContent='그림 그리는 중…'}
   if(!okImg(sc.image)||img.dataset.src===sc.image)return;
   img.dataset.src=sc.image;stageLoad(sc.image);
 }
@@ -838,7 +924,13 @@ function stageLoad(url){
   imgLoad(img,url,{wait:ms=>{w.hidden=false;w.textContent=`그림 순서 기다리는 중… 약 ${Math.ceil(ms/1000)}초`},busy:()=>{w.hidden=false;w.textContent='그림 그리는 중…'},
     ok:()=>{img.hidden=false;requestAnimationFrame(()=>img.classList.add('on'));w.hidden=true},fail:()=>{w.textContent='그림을 받지 못했어요'}});
 }
-$('st-reload').addEventListener('click',e=>{e.stopPropagation();const u=$('st-img').dataset.src;if(okImg(u)){stageLoad(u+'&r=m'+Date.now()%100000)}});
+$('st-reload').addEventListener('click',e=>{e.stopPropagation();const u=$('st-img').dataset.src;if(okImg(u)&&!u.startsWith('data:')){stageLoad(u+'&r=m'+Date.now()%100000)}});
+// 장면을 먼저 공개하고, 빠른 그림이 오면 같은 장면에 붙임
+async function attachImg(sid,pr){
+  let url;try{url=await pr}catch(e){console.warn('빠른 그림 실패',e);url=null}
+  const cur=S.room&&S.room.scene;if(!cur||cur.id!==sid)return;
+  try{await roomRef().update({scene:{...cur,image:url||newImg(cur.drawing),drawing:''}})}catch(e){}
+}
 function vnLoad(sc){
   const id=sc.id||('r'+S.room.round+'-'+(sc.title||'')+'-'+String(sc.text||'').length);
   if(id===VN.id)return;
@@ -886,7 +978,7 @@ function renderPlay(){
   $('s-title').textContent=r.phase==='ended'?'모험 종료 — '+sc.title:sc.title;
   $('vn-skip').textContent='건너뛰기';
   $('s-round').textContent=r.round?'라운드 '+r.round:'준비 중';
-  vnLoad(sc);
+  vnLoad(sc);setStageImage(sc);
   const iCan=me.role==='pc'&&me.char&&me.char.hp>0&&r.phase==='play'&&!r.busy&&r.round>0&&!(me.action&&me.action.round===r.round);
   $('s-choices').innerHTML=(sc.choices||[]).map((c,i)=>`<button data-i="${i}" ${iCan?'':'disabled'}>${esc(c)}</button>`).join('');
   const al=alive(),done=al.filter(p=>p.action&&p.action.round===r.round);
@@ -1073,9 +1165,13 @@ function showPor(u){
   imgLoad(im,u,{wait:ms=>{m.textContent=`무료 그림 순서 기다리는 중… 약 ${Math.ceil(ms/1000)}초`},busy:()=>{m.textContent='그리는 중… (10~40초)'},
     ok:()=>{im.hidden=false;m.hidden=true},fail:()=>{m.textContent='그림을 받지 못했어요. 잠시 뒤 다시 눌러 주세요.'}});
 }
-$('c-draw').onclick=()=>{
+$('c-draw').onclick=async()=>{
+  const pr=porPrompt(draftLook(),S.room.world);
+  if(fastOn()){const b=$('c-draw'),m=$('c-por-msg');b.disabled=true;m.hidden=false;m.textContent='빠르게 그리는 중… (몇 초)';
+    try{showPor(await fastImg(pr,384,512))}catch(e){console.warn(e);toast('빠른 그림이 실패해 무료 대기 방식으로 그려요');showPor(newImg(pr,576,768))}
+    b.disabled=false;return}
   const left=lastReq()+GAP-Date.now();if(left>3000&&S.porURL)return toast(Math.ceil(left/1000)+'초 뒤에 다시 그릴 수 있어요');
-  showPor(newImg(porPrompt(draftLook(),S.room.world),576,768));
+  showPor(newImg(pr,576,768));
 };
 $('c-done').onclick=async()=>{
   const name=$('c-name').value.trim();if(!name)return toast('캐릭터 이름을 지어 주세요');
@@ -1150,9 +1246,12 @@ async function aiTurn(opening,force){
     await roomRef().update({busy:true,busyAt:Date.now()});
     const acts=opening?[]:ready().filter(p=>p.char.hp>0&&p.action&&p.action.round===r.round);
     let out=null;
-    if(aiOn()){try{out=await aiJSON(buildPrompt(opening,acts))}catch(e){console.error(e);toast(e&&e.code==='rate_limited'?'AI 사용량 한도에 걸려 간이 진행으로 대신해요':'AI 응답을 받지 못해 간이 진행으로 대신해요')}}
+    if(aiOn()){try{out=await aiJSON(buildPrompt(opening,acts))}catch(e){console.error(e);toast('쓸 수 있는 AI가 모두 응답하지 않아 이번 장면은 간이 진행으로 대신해요')}}
     if(!out)out=fallbackTurn(opening,acts);
     out=clean(out,acts);
+    let image=(r.scene&&okImg(r.scene.image))?r.scene.image:'',bgP='',imgP=null;
+    if(opening||out.new_place||!image){bgP=bgPrompt(out.image_prompt||(SCENE_EN[r.world.id]||SCENE_EN.custom)[0],r.world);
+      if(fastOn())imgP=fastImg(bgP,768,432);else image=newImg(bgP)}
     let t=Date.now();
     const rolls=[],items=[];
     for(const a of acts){
@@ -1164,10 +1263,9 @@ async function aiTurn(opening,force){
     const allDown=!opening&&ready().every(p=>{const x=out.results.find(y=>y.pid===p.id);return p.char.hp+(x?x.hp:0)<=0});
     const ended=out.ended||allDown;
     await DB.collection('rooms/'+S.code+'/log').doc(rid(14)).set({t:t++,kind:'narr',title:out.title,text:out.narration});
-    let image=(r.scene&&okImg(r.scene.image))?r.scene.image:'';
-    if(opening||out.new_place||!image)image=newImg(bgPrompt(out.image_prompt||(SCENE_EN[r.world.id]||SCENE_EN.custom)[0],r.world));
-    const beats=[{k:'title',text:out.title},...rolls,...out.beats,...items];
-    await roomRef().update({scene:{id:rid(8),title:out.title,text:out.narration,beats,image,choices:ended?[]:out.choices},round:r.round+1,busy:false,phase:ended?'ended':'play',updated:Date.now()});
+    const beats=[{k:'title',text:out.title},...rolls,...out.beats,...items],sid=rid(8);
+    await roomRef().update({scene:{id:sid,title:out.title,text:out.narration,beats,image:imgP?'':image,drawing:imgP?bgP:'',choices:ended?[]:out.choices},round:r.round+1,busy:false,phase:ended?'ended':'play',updated:Date.now()});
+    if(imgP)attachImg(sid,imgP);
   }catch(e){handleErr(e);try{await roomRef().update({busy:false})}catch(_){}}
   S.busy=false;
 }
@@ -1212,9 +1310,11 @@ $('gm-pub').onclick=async()=>{
     for(const line of text.split(/\n+/)){const m=line.match(/^\s*([^:：]{1,14})\s*[:：]\s*(.+)$/);if(m)says.push({k:'say',who:m[1].trim(),text:m[2].trim()});else for(const x of splitText(line))says.push({k:'say',who:'',text:x})}
     const rolls=acts.map(p=>rollBeat(p.char.name,p.action,dc,gmOver[p.id]||judge(p,dc)));
     const ip=$('gm-img').value.trim();
-    const image=ip?newImg(bgPrompt(ip,r.world)):((r.scene&&okImg(r.scene.image))?r.scene.image:'');
+    const gp=ip?bgPrompt(ip,r.world):'',gfast=!!(gp&&fastOn()),gid=rid(8);
+    const image=gp?(gfast?'':newImg(gp)):((r.scene&&okImg(r.scene.image))?r.scene.image:'');
     await DB.collection('rooms/'+S.code+'/log').doc(rid(14)).set({t:t++,kind:'narr',title,text});
-    await roomRef().update({scene:{id:rid(8),title,text,beats:[{k:'title',text:title},...rolls,...says],image,choices},round:r.round+1,updated:Date.now()});
+    await roomRef().update({scene:{id:gid,title,text,beats:[{k:'title',text:title},...rolls,...says],image,drawing:gfast?gp:'',choices},round:r.round+1,updated:Date.now()});
+    if(gfast)attachImg(gid,fastImg(gp,768,432));
     for(const k in gmOver)delete gmOver[k];
     $('gm-title').value='';$('gm-text').value='';$('gm-choices').value='';$('gm-img').value='';
   }catch(e){handleErr(e)}
@@ -1254,7 +1354,10 @@ function sessionId(){try{let v=sessionStorage.getItem('trpg-tab');if(!v){v='t'+r
 /* ---------- AI 설정 ---------- */
 function openSettings(){
   const c=aiCfg();$('ai-claude').hidden=!SAMPLE;$('ai-form').hidden=!!SAMPLE;
-  $('ai-key').value=c.key;$('ai-model').value=c.model;$('ai-status').textContent=c.key?'키가 저장되어 있어요.':'';
+  $('ai-key').value=c.key;$('ai-model').value=c.model;$('k-groq').value=getK('groq');$('k-or').value=getK('or');$('k-pol').value=getK('pol');
+  $('ai-order').value=localStorage.getItem('trpg-ai-order')||'speed';
+  const have=[['groq','Groq'],['gemini','Gemini'],['or','OpenRouter'],['pol','빠른 그림']].filter(([k])=>getK(k)).map(x=>x[1]);
+  $('ai-status').textContent=have.length?'저장된 키: '+have.join(', '):'';
   $('settings').hidden=false;$('ai-close').focus();
 }
 const closeSettings=()=>{$('settings').hidden=true;$('aibtn').focus()};
@@ -1262,15 +1365,24 @@ $('aibtn').onclick=openSettings;$('ai-close').onclick=closeSettings;
 $('settings').addEventListener('click',e=>{if(e.target===$('settings'))closeSettings()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('settings').hidden)closeSettings()});
 const readCfg=()=>({key:$('ai-key').value.trim(),model:$('ai-model').value.trim()});
-$('ai-save').onclick=()=>{const c=readCfg();try{localStorage.setItem('trpg-ai-key',c.key);localStorage.setItem('trpg-ai-model',c.model)}catch(e){}
-  $('ai-status').textContent=c.key?'저장했어요. 이 기기에서 AI GM을 쓸 수 있어요.':'키 없이 저장했어요. 간이 자동 진행을 써요.';if(!$('v-create').hidden)renderCreate();if(S.room)renderAll()};
-$('ai-clear').onclick=()=>{try{localStorage.removeItem('trpg-ai-key')}catch(e){}$('ai-key').value='';$('ai-status').textContent='키를 지웠어요.'};
-$('ai-test').onclick=async()=>{const c=readCfg();if(!c.key)return $('ai-status').textContent='키를 입력해 주세요.';
-  $('ai-test').disabled=true;$('ai-status').textContent='확인 중…';
-  try{await pickModels(c.key,true);const o=await gemini('JSON만 출력: {"ok":true,"msg":"모험가에게 건네는 10자 이내 인사"}',c);$('ai-status').textContent='연결 성공 · 모델 '+gemini.used+' · '+String(o.msg||'준비 완료').slice(0,40);
-    try{localStorage.setItem('trpg-ai-key',c.key);localStorage.setItem('trpg-ai-model',c.model)}catch(e){}if(!$('v-create').hidden)renderCreate();if(S.room)renderAll()}
-  catch(e){$('ai-status').textContent='실패: '+String(e.message||e.code||'알 수 없는 오류').slice(0,160)}
-  $('ai-test').disabled=false};
+function saveKeys(){try{
+  localStorage.setItem('trpg-ai-key',$('ai-key').value.trim());localStorage.setItem('trpg-ai-model',$('ai-model').value.trim());
+  localStorage.setItem('trpg-groq-key',$('k-groq').value.trim());localStorage.setItem('trpg-or-key',$('k-or').value.trim());localStorage.setItem('trpg-pol-key',$('k-pol').value.trim());
+  localStorage.setItem('trpg-ai-order',$('ai-order').value)}catch(e){}
+  for(const k in COOL)delete COOL[k];if(!$('v-create').hidden)renderCreate();if(S.room)renderAll()}
+$('ai-save').onclick=()=>{saveKeys();$('ai-status').textContent=aiOn()?'저장했어요. 이 기기에서 AI GM을 쓸 수 있어요.':'AI 키 없이 저장했어요. 간이 자동 진행을 써요.'};
+$('ai-clear').onclick=()=>{for(const id of['ai-key','k-groq','k-or','k-pol'])$(id).value='';saveKeys();$('ai-status').textContent='키를 모두 지웠어요.'};
+$('ai-test').onclick=async()=>{
+  saveKeys();const names=['groq','gemini','or'].filter(n=>getK(n));
+  if(!names.length&&!getK('pol'))return $('ai-status').textContent='키를 하나 이상 입력해 주세요.';
+  $('ai-test').disabled=true;$('ai-status').textContent='확인 중…';const lines=[];
+  const q='JSON만 출력: {"ok":true,"msg":"모험가에게 건네는 10자 이내 인사"}';
+  await Promise.all(names.map(async n=>{const t0=performance.now();
+    try{if(n==='gemini')await pickModels(getK('gemini'),true);const o=await aiText(q,n);lines.push(`✓ ${PROVS[n].name} (${aiText.used.split(' · ')[1]}) ${((performance.now()-t0)/1000).toFixed(1)}초 · ${String(o.msg||'').slice(0,20)}`)}
+    catch(e){lines.push(`✗ ${PROVS[n].name}: ${String(e.message||e.code||'오류').slice(0,120)}`)}}));
+  if(getK('pol')){const t0=performance.now();try{await fastImg('anime style small red dice on a wooden table',256,256);lines.push(`✓ 빠른 그림 ${((performance.now()-t0)/1000).toFixed(1)}초`)}catch(e){lines.push('✗ 빠른 그림: '+(e.code||'오류')+' (키를 확인해 주세요)')}}
+  for(const k in COOL)delete COOL[k];
+  $('ai-status').textContent=lines.join('\n');$('ai-test').disabled=false};
 
 /* ---------- 앱 설치 ---------- */
 let installEvt=null;

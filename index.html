@@ -99,15 +99,26 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .gmact{background:#28131f;border-radius:12px;padding:10px 12px;display:grid;gap:6px}
 .adj{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px}
 .adj button{min-height:36px;min-width:40px;padding:0 8px}
+.d20w{position:relative;perspective:1000px;flex:none}
+.d20{position:absolute;inset:0;transform-style:preserve-3d}
+.d20 .f{position:absolute;left:50%;top:50%;transform-origin:0 0;clip-path:polygon(0 0,100% 0,50% 100%);-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.d20 .f span{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);font-family:"Black Han Sans",sans-serif;color:#2a0d08;line-height:1}
+.d20 .f span.u{text-decoration:underline}
+.diceov{position:fixed;inset:0;z-index:7;display:grid;place-items:center;align-content:center;gap:14px;background:#0d050bb8;text-align:center;padding:16px}
+.diceov .lbl{font-family:"Black Han Sans",sans-serif;font-size:clamp(22px,4vw,34px);color:#fff;min-height:1.2em}
+.diceov .sub{color:var(--gold);font-size:18px;min-height:1.4em}
+.st-dice{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:8px;background:radial-gradient(#12081088,#120810dd);z-index:2}
+.st-dice .lbl{font-family:"Black Han Sans",sans-serif;font-size:clamp(18px,3vw,28px);color:#fff}
 .modal{position:fixed;inset:0;background:#0d050bcc;display:grid;place-items:center;padding:16px;z-index:8}
 .modal .card{width:min(560px,100%);max-height:90vh;overflow-y:auto}
 .top{padding-top:max(12px,env(safe-area-inset-top,0px))}
-.stage{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#120810;cursor:pointer;user-select:none;-webkit-user-select:none}
+.scene{padding:clamp(10px,1.6vw,18px)}
+.stage{position:relative;aspect-ratio:16/9;width:min(100%,calc(78vh*16/9));margin-inline:auto;border-radius:16px;overflow:hidden;background:#120810;cursor:pointer;user-select:none;-webkit-user-select:none}
 .st-bg,.st-bg svg,.st-img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .st-img{object-fit:cover;opacity:0;transition:opacity .8s}
 .st-img.on{opacity:1}
 .st-por{position:absolute;right:3%;bottom:0;height:82%;aspect-ratio:3/4;object-fit:cover;border-radius:14px 14px 0 0;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent);box-shadow:0 0 0 3px #c9a46a66}
-.st-dlg{position:absolute;left:3%;right:3%;bottom:4%;min-height:28%;background:linear-gradient(#1a0c16f2,#120810f2);border:2px solid #c9a46a;outline:1px solid #c9a46a55;outline-offset:4px;border-radius:6px;padding:14px 18px 18px;font-family:"Gowun Batang",serif;font-size:clamp(15px,2.1vw,19px);line-height:1.6;color:#f6ebf1}
+.st-dlg{position:absolute;left:3%;right:3%;bottom:4%;min-height:28%;background:linear-gradient(#1a0c16f2,#120810f2);border:2px solid #c9a46a;outline:1px solid #c9a46a55;outline-offset:4px;border-radius:6px;padding:14px 18px 18px;font-family:"Gowun Batang",serif;font-size:clamp(16px,1.9vw,23px);line-height:1.6;color:#f6ebf1}
 .st-dlg::before,.st-dlg::after{content:"";position:absolute;width:14px;height:14px;border:2px solid #ffcf5c;top:-6px;left:-6px;transform:rotate(45deg);background:#1a0c16}
 .st-dlg::after{left:auto;right:-6px}
 .st-who{position:absolute;top:-16px;left:18px;background:#4c2943;border:2px solid #c9a46a;border-radius:6px;padding:0 12px;font-family:"Black Han Sans",sans-serif;font-size:16px;color:#ffcf5c;line-height:1.7}
@@ -132,7 +143,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .porframe img{width:100%;height:100%;object-fit:cover}
 .pc .face{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none;border:2px solid var(--c)}
 .pc .head{display:flex;gap:10px;align-items:center}
-@media(max-width:560px){.stage{aspect-ratio:4/3}.st-por{height:62%}}
+@media(max-width:560px){.stage{aspect-ratio:3/4;width:100%}.st-por{height:58%}.st-dlg{min-height:34%}}
 [hidden]{display:none!important}
 @media(max-width:900px){.play,.hero{grid-template-columns:minmax(0,1fr)}.log{max-height:420px}}
 @media(max-width:560px){.grid2,.modes{grid-template-columns:minmax(0,1fr)}.stat{grid-template-columns:4.2em 44px 2.6em 44px minmax(0,1fr)}}
@@ -158,8 +169,8 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
       <p class="small mute">키는 <b>방장(또는 GM) 기기 한 곳</b>에만 있으면 되고, 이 기기에만 저장돼요. 발급: <a href="https://aistudio.google.com/apikey" style="color:var(--gold)">aistudio.google.com/apikey</a> (Google 계정으로 로그인 → Create API key). 무료 등급은 분당·일일 호출 횟수 제한이 있고, 무료 등급으로 보낸 내용은 Google의 서비스 개선에 쓰일 수 있어요.</p>
       <label for="ai-key">Gemini API 키</label>
       <input id="ai-key" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…">
-      <label for="ai-model">모델</label>
-      <input id="ai-model" spellcheck="false" placeholder="gemini-2.5-flash">
+      <label for="ai-model">모델 (선택)</label>
+      <input id="ai-model" spellcheck="false" placeholder="비워 두면 자동 선택 (권장)">
       <div class="row" style="margin-top:14px"><button class="pri" id="ai-save" style="flex:1">저장</button><button class="ghost" id="ai-test">연결 테스트</button><button class="ghost" id="ai-clear">키 지우기</button></div>
       <p class="small" id="ai-status" style="color:var(--gold)"></p>
     </div>
@@ -260,6 +271,13 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
         <button class="mode" id="m-gm" aria-pressed="false"><strong>사람 GM</strong><span class="mute">방장이 GM이 되어 장면·난이도·HP를 직접 조종해요. 필요하면 AI 초안을 받아 고쳐 쓸 수 있어요.</span></button>
       </div>
     </div>
+    <div class="card" id="ai-setup" hidden>
+      <h3>AI GM 켜기 (무료 · 2분)</h3>
+      <p class="mute" style="margin-top:6px">AI가 이야기를 쓰려면 방장 기기에 무료 Google Gemini 키가 한 번 필요해요. 결제 정보는 필요 없어요.</p>
+      <p>1. <a href="https://aistudio.google.com/apikey" style="color:var(--gold)">aistudio.google.com/apikey</a> 를 열고 Google 계정으로 로그인<br>2. <b>Create API key</b>를 눌러 키 만들기<br>3. 키를 복사해서 아래 버튼으로 붙여넣고 <b>연결 테스트</b></p>
+      <button class="sec" id="ai-open">AI 설정 열기</button>
+      <p class="small mute">키 없이 만들면 미리 준비된 장면으로 간이 자동 진행돼요.</p>
+    </div>
     <div class="row"><button class="pri" id="create" style="min-width:220px">방 만들기</button><span class="mute small">플레이어는 최대 5명까지 참가할 수 있어요.</span></div>
   </div>
 </section>
@@ -324,8 +342,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 
 <!-- 플레이 -->
 <section id="v-play" hidden>
-  <div class="wrap play">
-    <div class="col">
+  <div class="wrap" style="padding-top:16px">
       <div class="card scene">
         <div class="stage" id="stage" tabindex="0" role="button" aria-label="다음 대사 보기">
           <div class="st-bg" id="st-bg"></div>
@@ -333,6 +350,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
           <img class="st-por" id="st-por" alt="" hidden>
           <div class="st-title" id="st-title" hidden><small id="st-title-s"></small><span id="st-title-t"></span></div>
           <div class="st-item" id="st-item" hidden><small>아이템 획득</small><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 58 18v28L32 60 6 46V18z" fill="#ffcf5c"/><path d="M32 4 58 18 32 32 6 18z" fill="#fff1c2"/><path d="M32 32 58 18v28L32 60z" fill="#d9a63a"/></svg><b id="st-item-n"></b><span id="st-item-w"></span></div>
+          <div class="st-dice" id="st-dice" hidden><div id="st-dice-die"></div><div class="lbl" id="st-dice-l"></div></div>
           <div class="st-dlg" id="st-dlg"><div class="st-who" id="st-who" hidden></div><div class="st-say" id="st-say"></div><span class="st-more" id="st-more">▼</span></div>
           <div class="st-hud"><span class="chip" id="s-round"></span><span class="st-wait" id="st-wait" hidden>그림 그리는 중…</span><button class="st-re" id="st-reload" title="그림이 이상하면 다시 불러와요">그림 다시 불러오기</button></div>
         </div>
@@ -341,7 +359,9 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
         <div class="note" id="s-status"></div>
         <div class="row" id="hostctl"></div>
       </div>
-
+  </div>
+  <div class="wrap play">
+    <div class="col">
       <div class="card" id="composer">
         <h3>내 행동</h3>
         <div id="c-form">
@@ -388,6 +408,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 </section>
 
 <div class="toast" id="toast" hidden></div>
+<div class="diceov" id="diceov" hidden><div id="diceov-die"></div><div class="lbl" id="diceov-l"></div><div class="sub" id="diceov-s"></div></div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
@@ -556,17 +577,43 @@ function p2pDB(){
 }
 
 /* ---------- 무료 AI: Claude 안에서는 Claude, 밖에서는 Gemini 키 ---------- */
-const aiCfg=()=>{try{return{key:localStorage.getItem('trpg-ai-key')||'',model:localStorage.getItem('trpg-ai-model')||'gemini-2.5-flash'}}catch(e){return{key:'',model:'gemini-2.5-flash'}}};
+const aiCfg=()=>{try{return{key:localStorage.getItem('trpg-ai-key')||'',model:localStorage.getItem('trpg-ai-model')||''}}catch(e){return{key:'',model:''}}};
+const GAPI='https://generativelanguage.googleapis.com/v1beta/models';
+// 키로 쓸 수 있는 Flash 계열 모델을 받아 최신 Flash → 최신 Flash-Lite 순으로 고름
+async function pickModels(key,force){
+  try{const c=JSON.parse(localStorage.getItem('trpg-ai-auto')||'null');if(!force&&c&&c.key===key.slice(-6)&&Date.now()-c.at<864e5&&c.list.length)return c.list}catch(e){}
+  const r=await fetch(GAPI+'?pageSize=200',{headers:{'x-goog-api-key':key}});
+  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw{code:'http_'+r.status,message:m||('HTTP '+r.status)}}
+  const j=await r.json();
+  const ok=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>String(m.name).replace(/^models\//,''))
+    .filter(n=>/flash/i.test(n)&&!/(image|tts|audio|live|embed|vision|thinking|exp|learn|robot|computer)/i.test(n));
+  const ver=n=>parseFloat((n.match(/(\d+(?:\.\d+)?)/)||[0,0])[1])-(/preview/i.test(n)?0.01:0);
+  const by=a=>a.sort((x,y)=>ver(y)-ver(x)||x.length-y.length);
+  const list=[by(ok.filter(n=>!/lite/i.test(n)))[0],by(ok.filter(n=>/lite/i.test(n)))[0]].filter(Boolean);
+  if(!list.length)throw{code:'no_model',message:'이 키로 쓸 수 있는 Gemini Flash 모델을 찾지 못했어요.'};
+  try{localStorage.setItem('trpg-ai-auto',JSON.stringify({key:key.slice(-6),at:Date.now(),list}))}catch(e){}
+  return list;
+}
 const aiOn=()=>!!(SAMPLE||aiCfg().key);
 async function gemini(prompt,cfg){
   cfg=cfg||aiCfg();
-  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(cfg.model)+':generateContent',{
-    method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},
+  let models=cfg.model?[cfg.model]:[];
+  try{models=[...new Set([...models,...await pickModels(cfg.key)])]}catch(e){if(!models.length)throw e}
+  let last=null;
+  for(const m of models){
+    try{const v=await geminiOne(prompt,cfg.key,m);gemini.used=m;return v}
+    catch(e){last=e;if(!/^(rate_limited|http_404|http_400|http_503|http_500|bad_json)$/.test(e.code||''))throw e}
+  }
+  throw last;
+}
+async function geminiOne(prompt,key,model){
+  const r=await fetch(GAPI+'/'+encodeURIComponent(model)+':generateContent',{
+    method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
     body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.9}})});
   if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw{code:r.status===429?'rate_limited':'http_'+r.status,message:m||('HTTP '+r.status)}}
   const j=await r.json();
   const txt=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.text||'').join('').trim();
-  return JSON.parse(txt.replace(/^```(?:json)?\s*/,'').replace(/```\s*$/,''));
+  try{return JSON.parse(txt.replace(/^```(?:json)?\s*/,'').replace(/```\s*$/,''))}catch(e){throw{code:'bad_json',message:'AI 응답 형식이 올바르지 않아요'}}
 }
 const aiJSON=prompt=>SAMPLE?SAMPLE.json(prompt,{modelTier:'default'}):gemini(prompt);
 
@@ -611,9 +658,11 @@ function renderCreate(){
   $('worlds').innerHTML=Object.values(WORLDS).map(w=>`<button class="world" data-w="${w.id}" aria-pressed="${S.world===w.id}">${art(w)}<div><strong>${esc(w.genre)}</strong><span class="mute small">${esc(w.id==='custom'?w.desc:w.name)}</span></div></button>`).join('');
   $('customw').hidden=S.world!=='custom';
   $('m-ai').setAttribute('aria-pressed',S.mode==='ai');$('m-gm').setAttribute('aria-pressed',S.mode==='gm');
-  $('ainote').textContent=aiOn()?'':'AI 키가 없으면 간이 자동 진행으로 대신해요. 상단 「AI 설정」에서 무료 Gemini 키를 넣을 수 있어요.';
+  $('ai-setup').hidden=aiOn()||S.mode!=='ai';
+  $('ainote').textContent=aiOn()?'AI 연결됨':'AI 키가 없으면 간이 자동 진행으로 대신해요. 상단 「AI 설정」에서 무료 Gemini 키를 넣을 수 있어요.';
 }
 $('worlds').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){S.world=b.dataset.w;renderCreate()}});
+$('ai-open').onclick=()=>openSettings();
 $('m-ai').onclick=()=>{S.mode='ai';renderCreate()};$('m-gm').onclick=()=>{S.mode='gm';renderCreate()};
 $('create').onclick=async()=>{
   let w=JSON.parse(JSON.stringify(WORLDS[S.world]));
@@ -738,8 +787,9 @@ const CLASS_EN={전사:'warrior in plate armor with a sword',마법사:'mage in 
 const SCENE_EN={fantasy:['ruined castle gate, stairs descending into a blue glowing dungeon','narrow dungeon corridor with traps, torchlight','giant stone guardian statue with glowing runes blocking a door','treasure chamber with an ashen crown on an altar, golden dust'],horror:['foggy harbor pier at night, a lone boat, old lighthouse','abandoned lighthouse interior, scattered wet journal pages','dark cellar of an old house, seawater stains on stone walls','stormy night sea with pale ghostly figures rising from waves'],sf:['dim space station docking corridor with red emergency lights','stuck elevator shaft in a space station, sparks','quarantine lab with glass windows, eerie silhouettes','glowing red reactor core room in a space station'],wuxia:['rainy old chinese inn at night, lanterns','bamboo forest in mist','ruined mountain temple with a buddha statue','cliff top above the clouds at sunset'],custom:['mysterious crossroads at dusk','road blocked by a strange silhouette','ancient hidden ruins','final gate glowing with light']};
 const imgURL=(prompt,seed,w,h)=>IMG_HOST+encodeURIComponent(String(prompt).slice(0,500))+`?width=${w||1024}&height=${h||576}&seed=${seed}&safe=true`;
 const okImg=u=>typeof u==='string'&&u.startsWith(IMG_HOST);
-const bgPrompt=(d,w)=>`${d}, ${STYLE[w.id]||STYLE.custom}, 2D visual novel background art, detailed painterly anime illustration, no people, no text`;
-const porPrompt=(c,w)=>`anime visual novel character portrait, upper body, facing viewer, ${c.sex||'young man'} with ${c.hair||'black'} hair, ${CLASS_EN[c.cls]||c.cls}, ${c.look||''}, ${STYLE[w.id]||STYLE.custom}, dark simple background, no text`;
+const bgPrompt=(d,w)=>`anime screenshot style background art, ${d}, ${STYLE[w.id]||STYLE.custom}, 2D hand-painted anime scenery, cel shading, vibrant colors, soft cinematic lighting, highly detailed, no people, no text`;
+const SEX_EN={'young man':'anime boy','young woman':'anime girl','androgynous person':'androgynous anime character'};
+const porPrompt=(c,w)=>`flat 2D anime illustration, anime screenshot style, thick clean lineart, flat cel shading, bright anime colors, ${SEX_EN[c.sex]||'anime character'} with ${c.hair||'black'} hair, ${c.look?c.look+', ':''}big expressive anime eyes, ${CLASS_EN[c.cls]||c.cls}, ${({fantasy:'fantasy',horror:'gothic',sf:'sci-fi',wuxia:'wuxia'})[w.id]||''} outfit, upper body portrait, facing viewer, soft pastel background, visual novel sprite art, not realistic, not photo, not 3d`;
 
 const GAP=47000,FRESH=new Set();
 const lastReq=()=>{try{return +localStorage.getItem('trpg-img-last')||0}catch(e){return 0}};
@@ -763,7 +813,7 @@ function imgLoad(img,url,o){
 const newImg=(prompt,w,h)=>{const u=imgURL(prompt,roll(999999),w,h);FRESH.add(u);return u};
 
 /* ---------- 비주얼노벨 무대 ---------- */
-const VN={id:null,beats:[],i:0,h:null,full:''};
+const VN={id:null,beats:[],i:0,h:null,full:'',rolled:new Set(),dicing:false};
 function splitText(t){
   const out=[];
   for(const para of String(t||'').split(/\n+/)){
@@ -810,9 +860,17 @@ function vnShow(){
   if(b.k==='item'){$('st-item-n').textContent=b.text;$('st-item-w').textContent=(b.who||'파티')+'이(가) 손에 넣었다'}
   const pc=b.who&&ready().find(p=>p.char.name===b.who),pe=$('st-por');
   if(pc&&okImg(pc.char.portrait)&&(b.k==='say'||b.k==='roll')){if(pe.getAttribute('src')!==pc.char.portrait)pe.src=pc.char.portrait;pe.hidden=false}else pe.hidden=true;
+  $('st-dice').hidden=true;
+  if(b.k==='roll'&&b.d20>=1&&b.d20<=20&&!VN.rolled.has(VN.id+':'+VN.i)){
+    VN.rolled.add(VN.id+':'+VN.i);const my=VN.i;$('st-dlg').hidden=true;$('st-dice').hidden=false;$('st-dice-l').textContent=(b.who||'')+' 판정';
+    const st=$('stage'),d=makeD20($('st-dice-die'),Math.min(200,st.clientHeight*0.5));VN.dicing=true;
+    d.roll(b.d20,1400).then(()=>new Promise(r=>setTimeout(r,500))).then(()=>{VN.dicing=false;if(VN.i===my)vnShow()});
+    return;
+  }
   if(b.k==='say'||b.k==='roll'){$('st-who').hidden=!b.who;$('st-who').textContent=b.who||'';$('st-say').className='st-say'+(b.k==='roll'?' roll':'');typeText(b.text||'')}
 }
 function vnNext(){
+  if(VN.dicing)return;
   if(VN.h){clearInterval(VN.h);VN.h=null;$('st-say').textContent=VN.full;return}
   if(VN.i<VN.beats.length-1){VN.i++;vnShow()}
 }
@@ -820,7 +878,7 @@ $('stage').addEventListener('click',vnNext);
 $('stage').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();vnNext()}});
 $('vn-replay').onclick=()=>{VN.i=0;vnShow()};
 $('vn-skip').onclick=()=>{VN.i=Math.max(0,VN.beats.length-1);vnShow()};
-const rollBeat=(name,a,dc,oc)=>({k:'roll',who:name,text:`${statName(a.stat)} 판정 — d20 ${a.d20} ${sg(a.mod)} = ${a.total}${dc?' (난이도 '+dc+')':''}  →  ${oc}`});
+const rollBeat=(name,a,dc,oc)=>({k:'roll',who:name,d20:a.d20,text:`${statName(a.stat)} 판정 — d20 ${a.d20} ${sg(a.mod)} = ${a.total}${dc?' (난이도 '+dc+')':''}  →  ${oc}`});
 
 function renderPlay(){
   const r=S.room,me=meP();
@@ -882,12 +940,80 @@ $('hostctl').addEventListener('click',async e=>{
   }
 });
 
+/* ---------- 3D 20면체 주사위 ---------- */
+const D20GEO=(()=>{
+  const P=(1+Math.sqrt(5))/2,V=[];
+  for(const a of[-1,1])for(const b of[-P,P]){V.push([0,a,b],[a,b,0],[b,0,a])}
+  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len=a=>Math.sqrt(dot(a,a));
+  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nrm=a=>{const l=len(a);return[a[0]/l,a[1]/l,a[2]/l]};
+  const F=[];
+  for(let i=0;i<12;i++)for(let j=i+1;j<12;j++)for(let k=j+1;k<12;k++){
+    if([len(sub(V[i],V[j])),len(sub(V[j],V[k])),len(sub(V[i],V[k]))].every(d=>Math.abs(d-2)<1e-6)){
+      let t=[V[i],V[j],V[k]];const c=[(t[0][0]+t[1][0]+t[2][0])/3,(t[0][1]+t[1][1]+t[2][1])/3,(t[0][2]+t[1][2]+t[2][2])/3];
+      if(dot(cross(sub(t[1],t[0]),sub(t[2],t[0])),c)<0)t=[t[0],t[2],t[1]];
+      const X=nrm(sub(t[1],t[0])),H=Math.sqrt(3);const r2=sub(t[2],t[0]);const Y=nrm([r2[0]-X[0],r2[1]-X[1],r2[2]-X[2]]);
+      F.push({t,c,X,Y,N:cross(X,Y),n:0});
+    }
+  }
+  let num=1;for(const f of F){if(f.n)continue;f.n=num;const o=F.find(g=>!g.n&&Math.abs(g.c[0]+f.c[0])<1e-6&&Math.abs(g.c[1]+f.c[1])<1e-6&&Math.abs(g.c[2]+f.c[2])<1e-6);if(o)o.n=21-num;num++}
+  return F;
+})();
+function qMul(a,b){return[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]]}
+function qAxis(ax,an){const l=Math.hypot(...ax)||1,s=Math.sin(an/2);return[ax[0]/l*s,ax[1]/l*s,ax[2]/l*s,Math.cos(an/2)]}
+function qMat(q){const[x,y,z,w]=q;return[[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],[2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],[2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]]}
+function matQ(m){const t=m[0][0]+m[1][1]+m[2][2];let q;
+  if(t>0){const s=Math.sqrt(t+1)*2;q=[(m[2][1]-m[1][2])/s,(m[0][2]-m[2][0])/s,(m[1][0]-m[0][1])/s,s/4]}
+  else if(m[0][0]>m[1][1]&&m[0][0]>m[2][2]){const s=Math.sqrt(1+m[0][0]-m[1][1]-m[2][2])*2;q=[s/4,(m[0][1]+m[1][0])/s,(m[0][2]+m[2][0])/s,(m[2][1]-m[1][2])/s]}
+  else if(m[1][1]>m[2][2]){const s=Math.sqrt(1+m[1][1]-m[0][0]-m[2][2])*2;q=[(m[0][1]+m[1][0])/s,s/4,(m[1][2]+m[2][1])/s,(m[0][2]-m[2][0])/s]}
+  else{const s=Math.sqrt(1+m[2][2]-m[0][0]-m[1][1])*2;q=[(m[0][2]+m[2][0])/s,(m[1][2]+m[2][1])/s,s/4,(m[1][0]-m[0][1])/s]}
+  return q}
+function qSlerp(a,b,t){let d=a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3];if(d<0){b=b.map(v=>-v);d=-d}
+  if(d>0.9995){const r=a.map((v,i)=>v+(b[i]-v)*t),l=Math.hypot(...r);return r.map(v=>v/l)}
+  const th=Math.acos(d),s=Math.sin(th);return a.map((v,i)=>(Math.sin((1-t)*th)*v+Math.sin(t*th)*b[i])/s)}
+function makeD20(host,size){
+  host.innerHTML='';const w=document.createElement('div');w.className='d20w';w.style.width=w.style.height=size+'px';
+  const die=document.createElement('div');die.className='d20';w.appendChild(die);host.appendChild(w);
+  const k=size/2/1.902,L=2*k,H=L*Math.sqrt(3)/2,els=[];
+  for(const f of D20GEO){
+    const e=document.createElement('div');e.className='f';e.style.width=L+'px';e.style.height=H+'px';
+    const o=f.t[0].map(v=>v*k);
+    e.style.transform=`matrix3d(${f.X[0]},${f.X[1]},${f.X[2]},0,${f.Y[0]},${f.Y[1]},${f.Y[2]},0,${f.N[0]},${f.N[1]},${f.N[2]},0,${o[0]},${o[1]},${o[2]},1)`;
+    const sp=document.createElement('span');sp.textContent=f.n;sp.style.fontSize=(L*0.3)+'px';if(f.n===6||f.n===9)sp.className='u';e.appendChild(sp);
+    die.appendChild(e);els.push(e);
+  }
+  const apply=q=>{const m=qMat(q);
+    die.style.transform=`matrix3d(${m[0][0]},${m[1][0]},${m[2][0]},0,${m[0][1]},${m[1][1]},${m[2][1]},0,${m[0][2]},${m[1][2]},${m[2][2]},0,0,0,0,1)`;
+    D20GEO.forEach((f,i)=>{const nz=m[2][0]*f.N[0]+m[2][1]*f.N[1]+m[2][2]*f.N[2],ny=m[1][0]*f.N[0]+m[1][1]*f.N[1]+m[1][2]*f.N[2];
+      const lt=clamp(0.5+0.4*nz-0.18*ny,0.18,1);els[i].style.background=`linear-gradient(160deg,hsl(14 95% ${18+lt*52}%),hsl(8 85% ${12+lt*40}%))`})};
+  const rq=()=>{const u=Math.random(),v=Math.random()*Math.PI*2,t=Math.random()*Math.PI*2;return[Math.sqrt(1-u)*Math.sin(v),Math.sqrt(1-u)*Math.cos(v),Math.sqrt(u)*Math.sin(t),Math.sqrt(u)*Math.cos(t)]};
+  let cur=rq();apply(cur);
+  return{roll(n,ms,onTick){
+    const f=D20GEO.find(g=>g.n===n)||D20GEO[0];
+    const fin=matQ([[f.X[0],f.X[1],f.X[2]],[f.Y[0],f.Y[1],f.Y[2]],[f.N[0],f.N[1],f.N[2]]]);
+    const tilt=qAxis([1,0,0],-0.18),end=qMul(tilt,fin);
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){apply(end);return Promise.resolve()}
+    const start=cur,ax=[Math.random()-.5,Math.random()-.5,Math.random()-.5],spins=3+Math.random()*2,t0=performance.now();
+    return new Promise(res=>{const step=now=>{const t=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-t,3);
+      cur=qMul(qAxis(ax,(1-e)*spins*Math.PI*2),qSlerp(start,end,e));apply(cur);onTick&&onTick(t);
+      if(t<1)requestAnimationFrame(step);else res()};requestAnimationFrame(step)});
+  }};
+}
+// 화면 가운데 큰 주사위
+async function diceShow(n,label,after){
+  const ov=$('diceov');ov.hidden=false;$('diceov-l').textContent=label||'d20';$('diceov-s').textContent='';
+  const d=makeD20($('diceov-die'),Math.min(260,innerWidth*0.6));
+  await d.roll(n,1500);$('diceov-s').textContent=after||String(n);
+  await new Promise(r=>{const t=setTimeout(r,1300);ov.onclick=()=>{clearTimeout(t);r()}});
+  ov.hidden=true;ov.onclick=null;
+}
+
 /* ---------- 행동 제출 ---------- */
 $('act-go').onclick=async()=>{
   const me=meP(),r=S.room;if(!me||!r)return;
   const text=$('act-text').value.trim();if(!text)return toast('무엇을 할지 적어 주세요');
   const stat=$('act-stat').value,mod=me.char.stats[stat]|0,d20=roll(20);
   $('act-go').disabled=true;
+  await diceShow(d20,me.char.name+' · '+statName(stat)+' 판정',`d20 ${d20} ${sg(mod)} = ${d20+mod}`+(d20===20?' · 대성공의 기운!':d20===1?' · 불길한 눈…':''));
   await animDie(d20);
   try{await playerRef(ME).update({action:{round:r.round,text:text.slice(0,300),stat,d20,mod,total:d20+mod}});$('act-text').value=''}
   catch(e){handleErr(e);$('act-go').disabled=false}
@@ -895,14 +1021,13 @@ $('act-go').onclick=async()=>{
 function animDie(final){
   return new Promise(res=>{
     $('c-form').hidden=true;$('c-done-box').hidden=false;$('act-sum').textContent='데구르르…';$('act-wait').textContent='';
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches){$('dienum').textContent=final;return res()}
-    S.anim=true;let i=0;const h=setInterval(()=>{$('dienum').textContent=roll(20);if(++i>10){clearInterval(h);$('dienum').textContent=final;S.anim=false;res()}},55);
+    $('dienum').textContent=final;res();
   });
 }
 
 /* ---------- 채팅·주사위 ---------- */
 $('chatf').addEventListener('submit',e=>{e.preventDefault();const v=$('chat').value.trim();if(!v)return;$('chat').value='';const me=meP();addLog({kind:'chat',who:ME,name:me?(me.char?me.char.name:me.nick):'?',text:v.slice(0,200)})});
-$('dice').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const n=+b.dataset.d,v=roll(n),me=meP();addLog({kind:'roll',who:ME,name:me?(me.char?me.char.name:me.nick):'?',text:`d${n} → ${v}`})});
+$('dice').addEventListener('click',async e=>{const b=e.target.closest('[data-d]');if(!b)return;const n=+b.dataset.d,v=roll(n),me=meP();if(n===20)await diceShow(v,'d20');addLog({kind:'roll',who:ME,name:me?(me.char?me.char.name:me.nick):'?',text:`d${n} → ${v}`})});
 
 function renderLog(){
   const el=$('log');const near=el.scrollHeight-el.scrollTop-el.clientHeight<80;
@@ -1136,13 +1261,14 @@ const closeSettings=()=>{$('settings').hidden=true;$('aibtn').focus()};
 $('aibtn').onclick=openSettings;$('ai-close').onclick=closeSettings;
 $('settings').addEventListener('click',e=>{if(e.target===$('settings'))closeSettings()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('settings').hidden)closeSettings()});
-const readCfg=()=>({key:$('ai-key').value.trim(),model:$('ai-model').value.trim()||'gemini-2.5-flash'});
+const readCfg=()=>({key:$('ai-key').value.trim(),model:$('ai-model').value.trim()});
 $('ai-save').onclick=()=>{const c=readCfg();try{localStorage.setItem('trpg-ai-key',c.key);localStorage.setItem('trpg-ai-model',c.model)}catch(e){}
   $('ai-status').textContent=c.key?'저장했어요. 이 기기에서 AI GM을 쓸 수 있어요.':'키 없이 저장했어요. 간이 자동 진행을 써요.';if(!$('v-create').hidden)renderCreate();if(S.room)renderAll()};
 $('ai-clear').onclick=()=>{try{localStorage.removeItem('trpg-ai-key')}catch(e){}$('ai-key').value='';$('ai-status').textContent='키를 지웠어요.'};
 $('ai-test').onclick=async()=>{const c=readCfg();if(!c.key)return $('ai-status').textContent='키를 입력해 주세요.';
   $('ai-test').disabled=true;$('ai-status').textContent='확인 중…';
-  try{const o=await gemini('JSON만 출력: {"ok":true,"msg":"모험가에게 건네는 10자 이내 인사"}',c);$('ai-status').textContent='연결 성공 · '+String(o.msg||'준비 완료').slice(0,40)}
+  try{await pickModels(c.key,true);const o=await gemini('JSON만 출력: {"ok":true,"msg":"모험가에게 건네는 10자 이내 인사"}',c);$('ai-status').textContent='연결 성공 · 모델 '+gemini.used+' · '+String(o.msg||'준비 완료').slice(0,40);
+    try{localStorage.setItem('trpg-ai-key',c.key);localStorage.setItem('trpg-ai-model',c.model)}catch(e){}if(!$('v-create').hidden)renderCreate();if(S.room)renderAll()}
   catch(e){$('ai-status').textContent='실패: '+String(e.message||e.code||'알 수 없는 오류').slice(0,160)}
   $('ai-test').disabled=false};
 

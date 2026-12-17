@@ -1,6 +1,6 @@
 // 다이스 테이블 서비스 워커: 앱 화면을 기기에 저장해 빠르게 열리게 합니다.
 // 버전을 올리면(예: v2) 새 배포가 확실히 반영됩니다.
-const CACHE = 'dicetable-v2';
+const CACHE = 'dicetable-v3';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const CDN = ['unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
@@ -18,7 +18,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   // 같은 사이트의 파일: 네트워크 우선(새 버전 반영), 실패하면 저장본
   if (url.origin === location.origin) {
-    e.respondWith(fetch(req).then(res => {
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(res => {
       const copy = res.clone();
       caches.open(CACHE).then(c => c.put(req, copy));
       return res;
